@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
-from etatograf.features import distribution, events, evidence, jobs, pay, places
+from etatograf.features import distribution, events, evidence, jobs, pay, places, wage_history
 from etatograf.source_data import load
 
 ROOT = Path(__file__).resolve().parent
@@ -54,7 +54,7 @@ def html_link(path, label):
     return f'<a href="{escape(path, quote=True)}">{escape(label)}</a>'
 
 
-def municipal_wages(data):
+def municipal_wages(data, history_panel):
     rows = data["municipalities"]
     initial = next(r for r in rows if r[0] == "1061011")
     source = data["source_url"]
@@ -73,8 +73,8 @@ def municipal_wages(data):
     <div class="table-scroll"><table><caption>Miesięczne wynagrodzenie brutto w maju 2026 r.</caption><thead><tr><th>Ujęcie geograficzne</th><th>Średnia</th><th>Mediana</th></tr></thead><tbody id="wage-values">{table}</tbody></table></div>
     <p>Mediana dzieli osoby w badanej grupie na dwie równe części. Średnia uwzględnia wysokość wszystkich wynagrodzeń. Siedziba podmiotu może znajdować się w innej gminie niż zakład, w którym wykonuje się pracę.</p>
     <p><a href="/zarobki/gmina/lodz/">Zobacz dane i definicje dla Łodzi</a> · <a href="/eksport/place-gminy.json" download>Pobierz dane wszystkich gmin (JSON)</a></p>
-    <script defer src="/gmina-wages.js?v=2"></script>'''
-    return dict(path="/zarobki/gminy/", title=title, description="Wyszukaj gminę i porównaj średnią oraz medianę brutto w dwóch ujęciach GUS.", section="zarobki", body=body,
+    {history_panel}<script defer src="/wage-history.js?v=1"></script><script defer src="/gmina-wages.js?v=3"></script>'''
+    return dict(path="/zarobki/gminy/", title=title, description="Sprawdź miesięczną historię płac w swojej gminie według GUS. Porównaj wynagrodzenia mieszkańców i pracowników według siedziby pracodawcy.", section="zarobki", body=body,
                 sources=[("GUS · Rozkład wynagrodzeń w gospodarce narodowej w maju 2026 r., tablice terytorialne", source)])
 
 
@@ -170,10 +170,15 @@ def safe_file(name):
 def render(public):
     records = events.pages() + places.pages() + pay.pages() + jobs.pages() + evidence.pages()
     wages = load("portal-wages-gus")
+    archive = public / "eksport/historia-plac"
+    months = json.loads((archive / "index.json").read_text())["months"]
+    city_pages = {f"/zarobki/gmina/{slug}/": city for slug, city in places.CITIES.items()}
     for row in records:
-        if row["path"].startswith("/zarobki/gmina/"):
+        if row["path"] in city_pages:
+            name, code = city_pages[row["path"]]
+            row["body"] += wage_history.panel(archive, months, code, name) + '<script defer src="/wage-history.js?v=1"></script>'
             row["body"] += '<p><a href="/zarobki/gminy/">Sprawdź średnią i medianę w innej gminie</a></p>'
-    records.append(municipal_wages(wages))
+    records.append(municipal_wages(wages, wage_history.panel(archive, months, "1061011", "Łódź")))
     items = events.feed_items()
     records += distribution.pages(items)
     connect_company_pages(records)

@@ -61,6 +61,27 @@ def _facts(items):
                                           for label, value in items) + '</dl>')
 
 
+def _malopolska_years(periods):
+    source_root = 'https://wupkrakow.praca.gov.pl/documents/d/wojewodzki-urzad-pracy-w-krakowie/'
+    report_2022 = source_root + 'raport-ocena-sytuacji-na-rynku-pracy-wojewodztwa-malopolskiego-w-2022-roku'
+    report_2024 = source_root + 'ocena-sytuacji-na-rynku-pracy-2024-raport'
+    annual = {year: (people, None, _link('Raport WUP 2022 · wykres 19', report_2022))
+              for year, people in [(2019, 7840), (2020, 5988), (2021, 2659), (2022, 4139)]}
+    annual[2023] = (1310, None, _link('Raport WUP 2024 · s. 29', report_2024))
+    for year in sorted({int(period[:4]) for period in periods}):
+        records = [periods.get(f'{year}-{month:02}') for month in range(1, 13)]
+        if all(row and all(row.get(kind, {}).get('people') is not None for kind in ('plan', 'done'))
+               for row in records):
+            planned, done = (sum(row[kind]['people'] for row in records) for kind in ('plan', 'done'))
+            annual[year] = (planned, done, _link('Tabela miesięczna WUP', records[-1]['plan']['source']))
+    rows = [(str(year), _number(people), _number(done), source)
+            for year, (people, done, source) in sorted(annual.items(), reverse=True)]
+    return ('<h2 id="roczne">Zwolnienia grupowe w Małopolsce od 2019 roku</h2>'
+            '<p>Tabela obejmuje pełne lata. Zgłoszenia pokazują, ile osób pracodawcy zamierzali zwolnić. '
+            'Wykonanie pokazuje, ile osób zostało zwolnionych w danym roku. W starszych raportach wykorzystaliśmy serię zgłoszeń.</p>'
+            + _table('Pełne lata · liczba osób', ('Rok', 'Osoby w zgłoszeniach', 'Osoby zwolnione', 'Źródło'), rows))
+
+
 def _report(path, title, area, official, index):
     periods = defaultdict(dict)
     for record in official:
@@ -81,6 +102,9 @@ def _report(path, title, area, official, index):
                 ('Osoby w zgłoszeniach', _number(periods[latest].get('plan', {}).get('people'))),
                 ('Osoby zwolnione', _number(periods[latest].get('done', {}).get('people'))),
             ]))
+    if area == 'Małopolskie':
+        description = f'Roczne zgłoszenia zwolnień grupowych od 2019 r. i dane miesięczne za okres {date_range.lower()}.'
+        body += _malopolska_years(periods)
     if len(years) > 1:
         body += _links([(year, f'#rok-{year}') for year in years])
 

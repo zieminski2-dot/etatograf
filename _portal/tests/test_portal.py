@@ -96,6 +96,36 @@ class StaticPortal(unittest.TestCase):
         self.assertTrue((PUBLIC / "zarobki/gminy/index.html").is_file())
         self.assertTrue(all(v is None or v > 0 for row in municipalities.values() for v in row[3:7]))
 
+    def test_wage_history(self):
+        archive = PUBLIC / "eksport/historia-plac"
+        index = json.loads((archive / "index.json").read_text())
+        months = index["months"]
+        ordinal = [int(m["period"][:4]) * 12 + int(m["period"][5:]) for m in months]
+        self.assertEqual(ordinal, list(range(ordinal[0], ordinal[-1] + 1)))
+        self.assertEqual(months[0]["period"], "2024-01")
+        self.assertGreaterEqual(len(months), 29)
+        self.assertTrue(all(set(m["tables"]) == set(index["fields"]) for m in months))
+        current = json.loads((PUBLIC / "eksport/place-gminy.json").read_text())
+        series = {}
+        for region in index["regions"]:
+            series.update(json.loads((archive / (region + ".json")).read_text()))
+        may = [m["period"] for m in months].index("2026-05")
+        for row in current["counties"] + current["municipalities"]:
+            history = series[row[0]]
+            self.assertEqual(len(history), len(months))
+            expected = [int(round(value * 100)) if value is not None else None for value in row[3:7]]
+            self.assertEqual(history[may], expected)
+        self.assertEqual(series["1061011"][0][1], 608732)
+        self.assertTrue(any(record is None for history in series.values() for record in history))
+        for path in ("zarobki/gminy", "zarobki/gmina/lodz", "zarobki/gmina/piaseczno",
+                     "zarobki/gmina/poznan", "zarobki/gmina/warszawa"):
+            html = (PUBLIC / path / "index.html").read_text()
+            self.assertIn('datetime="2024-01"', html)
+            self.assertIn('datetime="2026-05"', html)
+        report = (PUBLIC / "raporty-urzedow/wup-krakow/index.html").read_text()
+        self.assertIn("7\u00a0840", report)
+        self.assertIn("3\u00a0759", report)
+
     def test_workbook_coverage(self):
         paths = {urlsplit(n.text).path.lstrip("/") for n in ET.parse(PUBLIC / "sitemap.xml").findall("s:url/s:loc", NS)}
         self.assertEqual(len(FEATURES), 36)

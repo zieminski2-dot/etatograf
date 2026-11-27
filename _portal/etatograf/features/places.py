@@ -147,7 +147,7 @@ def _municipal_pages(wages):
         if record:
             links.append((f'/zarobki/gmina/{slug}/', f'Wynagrodzenia w gminie · {name}'))
             yield _page(f'/zarobki/gmina/{slug}/', f'Zarobki · {name}',
-                        f'Średnia i mediana wynagrodzeń w gminie {name} według GUS za maj 2026 r.',
+                        f'Średnia i mediana wynagrodzeń w gminie {name} według GUS w kolejnych miesiącach.',
                         f'<p class="lead">Dane GUS dla jednostki TERYT {escape(code)}.</p>'
                         + _wage_facts(record) + _links([(f'/rynek-pracy/gmina/{slug}/', 'Rynek pracy w gminie')]),
                         [WAGES_SOURCE], 'zarobki')
@@ -179,19 +179,19 @@ def _compare_form():
                    for label, key in WAGE_COLUMNS)
     return ('<section data-county-comparison aria-labelledby="county-title">'
             '<h2 id="county-title">Porównaj płace w powiatach</h2><p>Wybierz dwie z 380 jednostek. Wszystkie stawki są '
-            'miesięcznymi wynagrodzeniami brutto według GUS za maj 2026 r.</p>'
+            'miesięcznymi wynagrodzeniami brutto według GUS w wybranym miesiącu.</p>'
             '<form hidden><fieldset><legend>Powiaty</legend>'
             '<label>Pierwszy powiat <select name="left" data-default="1418"></select></label> '
-            '<label>Drugi powiat <select name="right" data-default="1465"></select></label></fieldset></form>'
+            '<label>Drugi powiat <select name="right" data-default="1465"></select></label> <label>Miesiąc <select name="period"></select></label></fieldset></form>'
             '<p role="status"></p><div data-county-output class="table-scroll" hidden>'
             '<table class="data-table"><caption>Wynagrodzenia według miejsca zamieszkania i siedziby pracodawcy</caption>'
             '<thead><tr><th scope="col">Miara</th><th scope="col" data-county-heading>Pierwszy powiat</th>'
             '<th scope="col" data-county-heading>Drugi powiat</th></tr></thead><tbody>'
-            + rows + '</tbody></table></div>'
+            + rows + '</tbody></table><p><a data-county-source>Publikacja GUS za wybrany miesiąc</a></p></div>'
             '<p class="note">Mediana to wartość środkowa rozkładu. Średnia uwzględnia także skrajne wynagrodzenia. '
             'Miejsce zamieszkania przypisuje płacę do powiatu mieszkańca, a siedziba pracodawcy do powiatu podmiotu.</p>'
             '<p><a href="/eksport/place-gminy.json" download>Pobierz dane GUS dla powiatów i gmin (JSON)</a></p>'
-            '</section><script defer src="/compare-places.js"></script>')
+            '</section><script defer src="/wage-history.js?v=1"></script><script defer src="/compare-places.js?v=2"></script>')
 
 
 def _comparison(wages):

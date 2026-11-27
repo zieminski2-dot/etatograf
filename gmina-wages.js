@@ -23,6 +23,7 @@
       const row = names.get(select.value);
       select.disabled = !row;
       title.hidden = area.hidden = body.closest('.table-scroll').hidden = !row;
+      window.EtatografWageHistory.show(row?.[0], row?.[1]);
       if (!row) return;
       title.textContent = row[1];
       area.textContent = 'Województwo ' + regions[row[2]] + ' · TERYT ' + row[0];

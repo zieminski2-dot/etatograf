@@ -7,7 +7,9 @@ import unicodedata
 from collections import Counter
 from datetime import date, datetime, time, timedelta, timezone
 from email.utils import format_datetime
+from functools import lru_cache
 from html import escape
+from pathlib import Path
 from urllib.parse import urlencode
 from xml.etree import ElementTree as ET
 from zoneinfo import ZoneInfo
@@ -18,6 +20,23 @@ CSV_PATH = '/dane/zdarzenia.csv'
 JSON_PATH = '/dane/zdarzenia.json'
 WEEKS = '/raporty/tydzien/'
 KINDS = {'loss': 'Zwolnienia', 'gain': 'Nowe miejsca pracy', 'terms': 'Zmiany warunków pracy'}
+TOPIC_PATHS = {
+    'loss': ('zwolnienia', '/zwolnienia/'),
+    'gain': ('nowe-miejsca-pracy', '/nowe-miejsca-pracy/'),
+    'terms': ('zmiany-warunkow', '/alerty/#tematy'),
+}
+GUS_TERYT = Path(__file__).resolve().parents[2] / 'data' / 'portal-wages-gus.json'
+# Checked event sites and their municipalities (TERYT). Gądki is in gmina Kórnik.
+# Regional reports and headquarters alone do not establish an affected site.
+EVENT_MUNICIPALITIES = {
+    'amazon-dobromierz-2026-centrum-logistyczne': ('Dobromierz', '0219032'),
+    'grupa-swit-raciborz-2026-wznowienie-produkcji': ('Racibórz', '2411011'),
+    'pratt-whitney-rzeszow-2026-rozbudowa': ('Rzeszów', '1863011'),
+    'rafil-radom-2026-likwidacja': ('Radom', '1463011'),
+    'siemens-mobility-gadki-2026-centrum-serwisowe': ('Gądki', '3021093'),
+    'telmex-biskupiec-2026-plan-likwidacji': ('Biskupiec', '2814023'),
+    'tn-polska-krasnik-2026-zwolnienia-grupowe': ('Kraśnik', '0607011'),
+}
 CHART_COLORS = ('#944c49', '#376d55', '#6b5989', '#536f7c')
 ATOM = 'http://www.w3.org/2005/Atom'
 ET.register_namespace('atom', ATOM)
@@ -40,8 +59,16 @@ def _slug(value):
     return ''.join(char for char in unicodedata.normalize('NFKD', value) if not unicodedata.combining(char)).replace(' ', '-')
 
 
+@lru_cache(maxsize=1)
+def _teryt():
+    data = json.loads(GUS_TERYT.read_text(encoding='utf-8'))
+    counties = {code: name for code, name, *_ in data['counties']}
+    municipalities = {code for code, *_ in data['municipalities']}
+    return counties, municipalities, data['source_url']
+
+
 def _groups(items):
-    groups = {'firmy': {}, 'regiony': {}, 'branze': {}, 'zdarzenia': {}}
+    groups = {key: {} for key in ('tematy', 'firmy', 'regiony', 'powiaty', 'branze', 'zdarzenia')}
     for event in items:
         company = event['company_path'].strip('/').split('/')[-1]
         region = event['region']
@@ -50,8 +77,23 @@ def _groups(items):
         region_link = '/' if region == 'Polska' else f'/rynek-pracy/wojewodztwo/{_slug(region)}/'
         groups['regiony'].setdefault(_slug(region), (region, region_link, []))[2].append(event)
         groups['branze'].setdefault(sector, (event['sector'], f'/branze/{sector}/', []))[2].append(event)
+        kind = event['kind']
+        topic, topic_path = TOPIC_PATHS[kind]
+        groups['tematy'].setdefault(topic, (KINDS[kind], topic_path, []))[2].append(event)
         slug = event['path'].strip('/').split('/')[-1]
         groups['zdarzenia'][slug] = (event['title'], event['path'], [event])
+        locality = EVENT_MUNICIPALITIES.get(slug)
+        if locality and locality[0] == event['city']:
+            counties, municipalities, _ = _teryt()
+            municipality = locality[1]
+            code = municipality[:4]
+            if municipality not in municipalities or code not in counties:
+                raise ValueError(f'Nieprawidłowy kod TERYT dla {slug}: {municipality}')
+            name = counties[code]
+            city = name.removeprefix('Powiat m. ')
+            county_slug = _slug(city)
+            label = name if name == city else f'{city} (miasto na prawach powiatu)'
+            groups['powiaty'].setdefault(county_slug, (label, '/alerty/#powiaty', []))[2].append(event)
     return groups
 
 
@@ -125,10 +167,14 @@ def _alerts(items):
     body += _links([('Główny kanał RSS', '/rss.xml')])
     body += '<p>Skopiuj adres kanału i dodaj go w czytniku RSS. Każdy wpis prowadzi do karty z datą i źródłem.</p>'
     groups = _groups(items)
-    for key, heading in [('regiony', 'Województwa i zdarzenia ogólnopolskie'), ('branze', 'Branże'), ('firmy', 'Firmy'), ('zdarzenia', 'Pojedyncze zdarzenia')]:
-        body += f'<h2>{heading}</h2>'
+    for key, heading in [('tematy', 'Rodzaje zdarzeń'), ('regiony', 'Województwa i zdarzenia ogólnopolskie'), ('powiaty', 'Powiaty'), ('branze', 'Branże'), ('firmy', 'Firmy'), ('zdarzenia', 'Pojedyncze zdarzenia')]:
+        if not groups[key]:
+            continue
+        body += f'<h2 id="{key}">{heading}</h2>'
+        if key == 'powiaty':
+            body += '<p>Kanały obejmują wyłącznie zdarzenia przypisane do potwierdzonej lokalizacji zakładu lub inwestycji. Kody jednostek pochodzą z ' + _a('tablic GUS z kodami TERYT', _teryt()[2]) + '.</p>'
         body += _links((label, f'/rss/{key}/{slug}.xml') for slug, (label, _, _) in sorted(groups[key].items(), key=lambda pair: pair[1][0].casefold()))
-    return _page('/alerty/', 'Alerty RSS', 'Wybierz kanał dla firmy, branży, obszaru albo pojedynczego zdarzenia.', body)
+    return _page('/alerty/', 'Alerty RSS', 'Wybierz kanał według rodzaju zdarzenia, województwa, powiatu, branży lub firmy.', body)
 
 
 def _week_path(start):

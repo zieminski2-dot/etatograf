@@ -73,7 +73,7 @@ def municipal_wages(data):
     <div class="table-scroll"><table><caption>Miesięczne wynagrodzenie brutto w maju 2026 r.</caption><thead><tr><th>Ujęcie geograficzne</th><th>Średnia</th><th>Mediana</th></tr></thead><tbody id="wage-values">{table}</tbody></table></div>
     <p>Mediana dzieli osoby w badanej grupie na dwie równe części. Średnia uwzględnia wysokość wszystkich wynagrodzeń. Siedziba podmiotu może znajdować się w innej gminie niż zakład, w którym wykonuje się pracę.</p>
     <p><a href="/zarobki/gmina/lodz/">Zobacz dane i definicje dla Łodzi</a> · <a href="/eksport/place-gminy.json" download>Pobierz dane wszystkich gmin (JSON)</a></p>
-    <script defer src="/gmina-wages.js"></script>'''
+    <script defer src="/gmina-wages.js?v=2"></script>'''
     return dict(path="/zarobki/gminy/", title=title, description="Wyszukaj gminę i porównaj średnią oraz medianę brutto w dwóch ujęciach GUS.", section="zarobki", body=body,
                 sources=[("GUS · Rozkład wynagrodzeń w gospodarce narodowej w maju 2026 r., tablice terytorialne", source)])
 

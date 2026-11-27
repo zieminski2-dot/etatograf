@@ -39,7 +39,7 @@
     function list(preferred, persist) {
       const phrase = clean(query.value).trim();
       const terms = phrase.split(/\s+/).filter(Boolean);
-      const results = rows.filter(row => terms.every(term => clean([row[0], row[1], regions[row[2]]].join(' ')).includes(term)));
+      let results = rows.filter(row => terms.every(term => clean([row[0], row[1], regions[row[2]]].join(' ')).includes(term)));
       function rank(row) {
         const name = clean(row[1]);
         if (row[0] === phrase || name === phrase) return 0;
@@ -47,6 +47,7 @@
         return terms.every(term => name.includes(term)) ? 2 : 3;
       }
       if (phrase) results.sort((a, b) => rank(a) - rank(b));
+      if (phrase && results.length && rank(results[0]) === 0) results = results.filter(row => rank(row) === 0);
       const options = document.createDocumentFragment();
       for (const row of results) options.append(new Option(row[1] + ' · ' + regions[row[2]] + ' · ' + row[0], row[0]));
       select.replaceChildren(options);

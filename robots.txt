@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /subscription/
+
+Sitemap: https://etatograf.pl/sitemap.xml

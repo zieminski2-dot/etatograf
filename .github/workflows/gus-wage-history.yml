@@ -1,0 +1,31 @@
+name: Import GUS wage archive
+on:
+  push:
+    branches: [data/gus-wage-history-202611]
+    paths:
+      - '_portal/etatograf/history/**'
+      - '.github/workflows/gus-wage-history.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read official GUS spreadsheets
+        run: |
+          python -m pip install --disable-pip-version-check openpyxl==3.1.5
+          python _portal/etatograf/history/import_wages.py --cache "$RUNNER_TEMP/gus" --output eksport/historia-plac
+      - name: Save the validated regional series to the import branch
+        if: github.ref_name == 'data/gus-wage-history-202611'
+        run: |
+          git add eksport/historia-plac/
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Import official monthly GUS wage observations"
+            git push origin HEAD
+          fi

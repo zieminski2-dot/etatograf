@@ -1,0 +1,178 @@
+[
+  {
+    "id": "erm",
+    "name": "Eurofound",
+    "scope": "Zapowiedzi pracodawców",
+    "url": "https://apps.eurofound.europa.eu/restructuring-events/countries/Poland",
+    "region": "",
+    "adapter": "erm"
+  },
+  {
+    "id": "wup-kr",
+    "name": "WUP w Krakowie",
+    "scope": "Zgłoszenia i wykonanie w Małopolsce",
+    "url": "https://psz.praca.gov.pl/web/wojewodzki-urzad-pracy-w-krakowie/zwolnienia-grupowe",
+    "region": "12",
+    "adapter": "krakow"
+  },
+  {
+    "id": "pup-wa",
+    "name": "Urząd Pracy m.st. Warszawy",
+    "scope": "Miesięczne raporty miasta",
+    "url": "https://warszawa.praca.gov.pl/informacje-na-temat-zwolnien-grupowych",
+    "region": "14",
+    "adapter": "warszawa"
+  },
+  {
+    "id": "mrpips",
+    "name": "Ministerstwo Rodziny, Pracy i Polityki Społecznej",
+    "scope": "Nowe wydania sprawozdań MRPiPS-01",
+    "url": "https://psz.praca.gov.pl/rynek-pracy/statystyki-i-analizy/bezrobocie-rejestrowane/",
+    "region": "",
+    "adapter": "documents"
+  },
+  {
+    "id": "raciborz",
+    "name": "Urząd Miasta Racibórz",
+    "scope": "Komunikaty lokalne o zatrudnieniu",
+    "url": "https://www.raciborz.pl/urzad/aktualnosci_lista",
+    "region": "24",
+    "adapter": "municipal"
+  },
+  {
+    "id": "lodz",
+    "name": "Urząd Miasta Łodzi",
+    "scope": "Komunikaty lokalne o zatrudnieniu",
+    "url": "https://uml.lodz.pl/aktualnosci/",
+    "region": "10",
+    "adapter": "municipal"
+  },
+  {
+    "id": "eurostat",
+    "name": "Eurostat",
+    "scope": "Porównywalna stopa bezrobocia",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=en&unit=PC_ACT&sex=T&age=Y15-74&s_adj=SA&sinceTimePeriod=2026-01",
+    "region": "",
+    "adapter": "eurostat"
+  },
+  {
+    "id": "wup-dolnoslaski",
+    "name": "Dolnośląski WUP",
+    "region": "02",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://wupdolnoslaski.praca.gov.pl/"
+  },
+  {
+    "id": "wup-torun",
+    "name": "WUP w Toruniu",
+    "region": "04",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://wuptorun.praca.gov.pl/"
+  },
+  {
+    "id": "wup-lublin",
+    "name": "WUP w Lublinie",
+    "region": "06",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://wuplublin.praca.gov.pl/"
+  },
+  {
+    "id": "wup-zielonagora",
+    "name": "WUP w Zielonej Górze",
+    "region": "08",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://wupzielonagora.praca.gov.pl/"
+  },
+  {
+    "id": "wup-lodz",
+    "name": "WUP w Łodzi",
+    "region": "10",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://wuplodz.praca.gov.pl/"
+  },
+  {
+    "id": "wup-warszawa",
+    "name": "WUP w Warszawie",
+    "region": "14",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://wupwarszawa.praca.gov.pl/"
+  },
+  {
+    "id": "wup-opole",
+    "name": "WUP w Opolu",
+    "region": "16",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://wupopole.praca.gov.pl/"
+  },
+  {
+    "id": "wup-rzeszow",
+    "name": "WUP w Rzeszowie",
+    "region": "18",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://wuprzeszow.praca.gov.pl/"
+  },
+  {
+    "id": "wup-bialystok",
+    "name": "WUP w Białymstoku",
+    "region": "20",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://wupbialystok.praca.gov.pl/"
+  },
+  {
+    "id": "wup-gdansk",
+    "name": "WUP w Gdańsku",
+    "region": "22",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://wupgdansk.praca.gov.pl/"
+  },
+  {
+    "id": "wup-katowice",
+    "name": "WUP w Katowicach",
+    "region": "24",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://wupkatowice.praca.gov.pl/"
+  },
+  {
+    "id": "wup-kielce",
+    "name": "WUP w Kielcach",
+    "region": "26",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://wupkielce.praca.gov.pl/"
+  },
+  {
+    "id": "wup-olsztyn",
+    "name": "WUP w Olsztynie",
+    "region": "28",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://wupolsztyn.praca.gov.pl/"
+  },
+  {
+    "id": "wup-poznan",
+    "name": "WUP w Poznaniu",
+    "region": "30",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://wuppoznan.praca.gov.pl/"
+  },
+  {
+    "id": "wup-szczecin",
+    "name": "WUP w Szczecinie",
+    "region": "32",
+    "adapter": "office",
+    "scope": "Komunikaty i raporty regionalne",
+    "url": "https://www.wup.pl/pl/urzad/wszystkie-aktualnosci/aktualnosci-wup"
+  }
+]

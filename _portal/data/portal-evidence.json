@@ -1,0 +1,70 @@
+{
+  "tn-polska-krasnik": {
+    "place": "Krasnik",
+    "country": "Japonia",
+    "owner": "Grupa Tsubaki Nakashima",
+    "detail": "Grupa wymienia fabrykę TN Polska w Kraśniku w wykazie swoich zakładów. Polski rejestr wskazuje TN Americas International jako bezpośredniego wspólnika spółki.",
+    "sources": [
+      ["Tsubaki Nakashima · wykaz spółek i zakładów grupy", "https://tsubaki-nakashima.com/en/company/group/"],
+      ["Compabase · wpis KRS 0000060688 o wspólniku", "https://compabase.com/pl/companies/krs/0000060688"]
+    ]
+  },
+  "rafil-radom": {
+    "xy": [441.9, 287.8],
+    "country": "Polska",
+    "owner": "FFiL Śnieżka S.A.",
+    "detail": "Grupa Śnieżka wykazała 95,01% udziału w RAFIL na 30 czerwca 2026 r. Walne zgromadzenie RAFIL otworzyło likwidację spółki 31 lipca 2026 r.",
+    "sources": [
+      ["Grupa Śnieżka · sprawozdanie zarządu za I półrocze 2026 r.", "https://sniezkagroup.com/wp-content/uploads/2026/09/GrupaSniezkaSzD1H226.pdf"]
+    ]
+  },
+  "siemens-mobility-gadki": {
+    "xy": [253.3, 219.4],
+    "country": "Niemcy",
+    "owner": "Siemens AG · grupa inwestora",
+    "construction": true,
+    "detail": "Siemens wykazał 100% udziału grupy w Siemens Mobility sp. z o.o. w raporcie za rok obrotowy 2025. W listopadzie 2026 r. Siemens Mobility poinformował o rozpoczęciu budowy centrum w Gądkach.",
+    "sources": [
+      ["Siemens AG · raport za rok obrotowy 2025, wykaz udziałów", "https://assets.new.siemens.com/siemens/assets/api/uuid%3A428ea18a-e7ab-4f93-a160-33908f1c3540/Siemens-Annual-Report-2025.pdf"],
+      ["Siemens Mobility · rozpoczęcie budowy w Gądkach", "https://www.mobility.siemens.com/pl/pl/o-firmie/newsroom/2026/siemens-rozpoczyna-budowe-nowego-centrum-serwisowego-gadki-pod-poznaniem.html"]
+    ]
+  },
+  "grupa-swit-raciborz": {
+    "place": "Raciborz",
+    "country": "Polska",
+    "owner": "Świt Property sp. z o.o. · Grupa ŚWIT",
+    "detail": "Spółka z Grupy ŚWIT przejęła część aktywów fabryki Henkel w Raciborzu. Chodzi o nieruchomości i wybrane instalacje. Miasto potwierdziło nabycie 29 października 2026 r. Wznowienie produkcji pozostaje planem.",
+    "sources": [
+      ["UOKiK · nabywca i zakres transakcji DKK-200/2026", "https://uokik.gov.pl/bip/swit-property-sp-z-oo"],
+      ["Miasto Racibórz · potwierdzenie nabycia aktywów", "https://www.raciborz.pl/urzad/aktualnosci_lista/Grupa-kapitalowa-SWIT-uruchomi-produkcje-w-Raciborzu/idn:28681"]
+    ]
+  },
+  "pratt-whitney-rzeszow": {
+    "place": "Rzeszów",
+    "country": "USA",
+    "owner": "RTX Corporation · grupa Pratt & Whitney",
+    "detail": "RTX w komunikacie z 23 października 2026 r. przypisuje zakład w Rzeszowie do swojej działalności Pratt & Whitney. KRS wymienia Keeney Hill Limited jako jedynego bezpośredniego akcjonariusza polskiej spółki.",
+    "sources": [
+      ["RTX · komunikat o zakładzie Pratt & Whitney w Rzeszowie", "https://www.rtx.com/news/news-center/2026/10/23/rtxs-pratt-whitney-initiates-construction-of-new-100-million-rzeszow-expansion-to-strengthen"],
+      ["Rejestr.io · jedyny akcjonariusz według KRS 0000014898", "https://rejestr.io/krs/14898/pratt-whitney-rzeszow"]
+    ]
+  },
+  "amazon-dobromierz": {
+    "place": "Dobromierz",
+    "country": "Luksemburg",
+    "owner": "Amazon EU S.à r.l. · grupa Amazon.com, Inc. z USA",
+    "detail": "Centrum w Dobromierzu prowadzi Amazon Fulfillment Poland. Wpis KRS po zmianie z 3 sierpnia 2026 r. wskazuje Amazon EU jako wspólnika posiadającego wszystkie udziały. Sprawozdanie Amazon EU za 2025 r. wskazuje Amazon.com, Inc. jako jednostkę dominującą grupy.",
+    "sources": [
+      ["Kajima · spółka i lokalizacja centrum w Dobromierzu", "https://kajima.pl/realizacje_post/dobromierz-centrum-logistyczne/"],
+      ["Rejestr.io · wspólnik według KRS 0000447948", "https://rejestr.io/krs/447948/amazon-fulfillment-poland"],
+      ["Companies House · sprawozdanie Amazon EU za 2025 r., nota 1", "https://find-and-update.company-information.service.gov.uk/company/FC032354/filing-history/MzUyOTE3NDExMGFkaXF6a2N4/document"]
+    ]
+  },
+  "telmex-biskupiec": {
+    "detail": "KRS wskazuje dominujący udział Jarosława Zbigniewa Kondraciuka w kapitale Telmex. Przytoczony wpis nie podaje kraju przypisanego do tej kontroli.",
+    "sources": [
+      ["Telmex · spółka prowadząca zakład w Biskupcu", "https://www.telmex.com.pl/15-kontakt.html"],
+      ["Rejestr.io · wspólnik i kapitał według KRS 0000091550", "https://rejestr.io/krs/91550/telmex"]
+    ]
+  }
+}

@@ -1,0 +1,384 @@
+{
+  "sources": {
+    "kruk-bankier": ["Bankier.pl — wypowiedź rzeczniczki KRUK", "https://www.bankier.pl/wiadomosc/Kruk-ograniczy-zatrudnienie-Nawet-150-osob-straci-etaty-9232696.html"],
+    "kruk-tysol": ["Tygodnik Solidarność — relacja o konsultacjach", "https://tysol.pl/zwiazek/zwolnienia-grupowe-w-kruku,224401"],
+    "kruk-ir": ["KRUK — informacje o spółce", "https://pl.kruk.eu/relacje-inwestorskie/o-spolce"],
+    "telmex-radio": ["Radio Olsztyn — wypowiedź dyrektorki urzędu pracy", "https://radioolsztyn.pl/meblarskie-serce-warmii-i-mazur-slabnie-kolejne-fabryki-ograniczaja-zatrudnienie/01901472"],
+    "tn-pup": ["Radio Lublin — wypowiedź dyrektora PUP w Kraśniku", "https://radio.lublin.pl/2026/11/sytuacja-jest-ciezka-planowane-zwolnienia-grupowe-w-fabryce-w-krasniku/"],
+    "tn-burmistrz": ["Miasto Kraśnik — oświadczenie burmistrza", "https://www.krasnik.eu/aktualnosci/oswiadczenie-burmistrza-miasta-krasnik-w-sprawie-zwolnien-grupowych-w-spolce-tn-polska"],
+    "tn-pap": ["Gazeta.pl — wypowiedź przewodniczącego zakładowej Solidarności dla PAP", "https://next.gazeta.pl/next/7,151003,33123543,likwiduja-zaklad-i-zwalniaja-zaloge-ponad-250-osob.html"],
+    "tn-wsparcie": ["Radio Lublin — wypowiedź PUP o zgłoszeniach pracodawców", "https://radio.lublin.pl/2026/11/jest-nadzieja-dla-zwalnianych-pracownikow-z-krasnika-zglaszaja-sie-pracodawcy/"],
+    "wup-lipiec": ["WUP Warszawa — raport za lipiec 2026", "https://wupwarszawa.praca.gov.pl/urzad/dla-mediow/-/asset_publisher/0wlYuEVKbJut/content/zwolnienia-grupowe-na-mazowszu-lipiec-2026-r.-?p_r_p_assetEntryId=68466126"],
+    "wup-sierpien": ["WUP Warszawa — raport za sierpień 2026", "https://wupwarszawa.praca.gov.pl/urzad/dla-mediow/-/asset_publisher/0wlYuEVKbJut/content/zwolnienia-grupowe-na-mazowszu-sierpien-?p_r_p_assetEntryId=68944988"],
+    "rafil-sniezka": ["Grupa Śnieżka — sprawozdanie zarządu za I półrocze 2026 (PDF)", "https://sniezkagroup.com/wp-content/uploads/2026/09/GrupaSniezkaSzD1H226.pdf"],
+    "rafil-historia": ["RAFIL — historia zakładu", "https://www.rafil.pl/historia"],
+    "velo-bankier": ["Bankier.pl — informacja przekazana przez VeloBank", "https://www.bankier.pl/wiadomosc/VeloBank-oglasza-zwolnienia-grupowe-po-przejeciu-detalu-Citi-Handlowego-9156483.html"],
+    "velo-komunikat": ["VeloBank — komunikat o zakończeniu konsultacji i regulaminie", "https://www.velobank.pl/klienci-indywidualni/biuro-prasowe/velobank-konczy-konsultacje-dotyczace-planowanych-zwolnien-grupowych-i-wdraza-regulamin-zwolnien-grupowych.html"],
+    "siemens-budowa": ["Siemens Mobility — komunikat o rozpoczęciu budowy", "https://www.mobility.siemens.com/pl/pl/o-firmie/newsroom/2026/siemens-rozpoczyna-budowe-nowego-centrum-serwisowego-gadki-pod-poznaniem.html"],
+    "siemens-zapowiedz": ["Siemens — zapowiedź centrum serwisowego", "https://press.siemens.com/global/en/pressrelease/siemens-expands-rail-service-network-first-rail-service-center-poland"],
+    "swit-raciborz": ["Miasto Racibórz — wspólna konferencja z Grupą ŚWIT", "https://www.raciborz.pl/urzad/aktualnosci_lista/Grupa-kapitalowa-SWIT-uruchomi-produkcje-w-Raciborzu/idn:28681"],
+    "pratt-rtx": ["RTX — komunikat o rozbudowie zakładu Pratt & Whitney", "https://www.rtx.com/news/news-center/2026/10/23/rtxs-pratt-whitney-initiates-construction-of-new-100-million-rzeszow-expansion-to-strengthen"],
+    "amazon-zapowiedz": ["Amazon — zapowiedź uruchomienia centrum", "https://press.aboutamazon.com/pl/wiadomosci/praca-w-amazon/2026/6/ponad-tysiac-nowych-miejsc-pracy-amazon-otwiera-w-dobromierzu-swoje-najbardziej-zaawansowane-technologicznie-centrum-logistyczne-w-polsce"],
+    "amazon-otwarcie": ["Amazon — komunikat z otwarcia centrum", "https://press.aboutamazon.com/pl/wiadomosci/praca-w-amazon/2026/9/amazon-otwiera-centrum-logistyczne-w-dobromierzu-ponad-1-000-nowych-miejsc-pracy-na-dolnym-slasku"],
+    "amazon-gmina": ["Gmina Dobromierz — wiadomość o otwarciu centrum", "https://www.dobromierz.pl/aktualnosci/1/archive/62/entry/1774/amazon-otworzyl-centrum-logistyczne-w-dobromierzu"]
+  },
+  "sectors": {
+    "uslugi-biznesowe": "Usługi biznesowe",
+    "przemysl-meblarski": "Przemysł meblarski",
+    "przemysl": "Przemysł",
+    "przemysl-chemiczny": "Przemysł chemiczny",
+    "handel": "Handel",
+    "energetyka": "Energetyka",
+    "technologie": "Technologie",
+    "finanse": "Finanse",
+    "transport-i-logistyka": "Transport i logistyka",
+    "przemysl-lotniczy": "Przemysł lotniczy"
+  },
+  "companies": {
+    "kruk": {
+      "name": "KRUK",
+      "description": "KRUK S.A. powstał we Wrocławiu i zajmuje się zarządzaniem wierzytelnościami. Krajowa zapowiedź z listopada 2026 r. dotyczy zatrudnienia w Polsce.",
+      "sources": ["kruk-ir"]
+    },
+    "telmex": {
+      "name": "Telmex",
+      "description": "Telmex prowadzi zakład produkcji mebli w Biskupcu w powiecie olsztyńskim."
+    },
+    "tn-polska": {
+      "name": "TN Polska",
+      "description": "Spółka z grupy Tsubaki Nakashima produkuje elementy do łożysk tocznych w Kraśniku."
+    },
+    "rafil": {
+      "name": "Radomska Fabryka Farb i Lakierów (RAFIL)",
+      "description": "Spółka z Grupy Śnieżka wytwarzała farby i lakiery w Radomiu. 31 lipca 2026 r. walne zgromadzenie podjęło uchwałę o otwarciu likwidacji spółki.",
+      "sources": ["rafil-sniezka", "rafil-historia"]
+    },
+    "carrefour": {
+      "name": "Carrefour Polska",
+      "description": "Spółka działa w handlu detalicznym. WUP w Warszawie odnotował w sierpniu 2026 r. zgłoszenie dotyczące pracowników w Warszawie."
+    },
+    "veolia-energia": {
+      "name": "Veolia Energia",
+      "description": "Spółka działa w energetyce. WUP przypisał zgłoszenie do działalności związanej z wytwarzaniem i dystrybucją ciepła."
+    },
+    "brainrocket": {
+      "name": "BrainRocket Poland",
+      "description": "Spółka działa w obszarze oprogramowania i doradztwa informatycznego. WUP w Warszawie odnotował zgłoszenie dotyczące warszawskich pracowników spółki."
+    },
+    "velobank": {
+      "name": "VeloBank",
+      "description": "Bank poinformował o planie zmian zatrudnienia po integracji działalności detalicznej przejętej od Citi Handlowego."
+    },
+    "siemens-mobility": {
+      "name": "Siemens Mobility",
+      "description": "Siemens Mobility działa w sektorze kolejowym. Budowane w Gądkach centrum ma być jego pierwszym centrum serwisowym lokomotyw w Polsce.",
+      "sources": ["siemens-zapowiedz"]
+    },
+    "grupa-swit": {
+      "name": "Grupa ŚWIT",
+      "description": "Grupa nabyła aktywa dawnego zakładu Henkel w Raciborzu i przedstawiła plan wznowienia produkcji środków piorących."
+    },
+    "pratt-whitney": {
+      "name": "Pratt & Whitney",
+      "description": "Spółka należąca do RTX prowadzi produkcję lotniczą w Rzeszowie. Zapowiedziała rozbudowę tamtejszego zakładu."
+    },
+    "amazon": {
+      "name": "Amazon",
+      "description": "Amazon prowadzi w Polsce sieć centrów logistycznych. Firma i gmina potwierdziły otwarcie centrum w Dobromierzu we wrześniu 2026 r."
+    }
+  },
+  "plants": {
+    "telmex-biskupiec": "Zakład meblarski Telmex w Biskupcu. Urząd Pracy dla Powiatu Olsztyńskiego potwierdził otrzymanie zgłoszenia o planowanych zwolnieniach.",
+    "tn-polska-krasnik": "Fabryka elementów tocznych do łożysk w Kraśniku. Na początku listopada 2026 r. miejscowy PUP potwierdził otrzymanie zgłoszenia zamiaru zwolnień grupowych.",
+    "rafil-radom": "Fabryka farb i lakierów w Radomiu. Dane o przeprowadzonych redukcjach za lipiec i sierpień 2026 r. podał WUP w Warszawie.",
+    "siemens-mobility-gadki": "Centrum serwisowe lokomotyw Siemens Mobility w Gądkach koło Poznania. Inwestor rozpoczął budowę w listopadzie 2026 r.",
+    "grupa-swit-raciborz": "Dawny zakład Henkel w Raciborzu. Grupa ŚWIT przejęła jego aktywa i planuje uruchomić produkcję proszków do prania.",
+    "pratt-whitney-rzeszow": "Zakład produkcyjny Pratt & Whitney w Rzeszowie. RTX poinformował o rozpoczęciu budowy nowego obiektu w ramach rozbudowy.",
+    "amazon-dobromierz": "Centrum logistyczne w Dobromierzu w powiecie świdnickim. Inwestor i gmina podały 21 września 2026 r. jako datę otwarcia."
+  },
+  "events": [
+    {
+      "slug": "kruk-2026-zwolnienia-grupowe",
+      "title": "KRUK planuje zwolnienia grupowe",
+      "company": "kruk",
+      "sector": "uslugi-biznesowe",
+      "region": "Polska",
+      "city": "",
+      "kind": "loss",
+      "stage": "Konsultacje",
+      "date": "2026-11-20",
+      "scheduled": "Planowany początek w styczniu 2027 r.",
+      "upper": 150,
+      "description": "KRUK podał, że plan zwolnień grupowych w Polsce może objąć do 150 osób. Termin rozpoczęcia zależy od przebiegu konsultacji.",
+      "details": [
+        "20 listopada 2026 r. rzeczniczka KRUK Agnieszka Salach potwierdziła Bankier.pl, że spółka planuje zwolnienia grupowe w Polsce. Podała limit 150 osób i wskazała styczeń 2027 r. jako planowany termin rozpoczęcia po konsultacjach.",
+        "Rzeczniczka zapowiedziała odprawy i wsparcie w poszukiwaniu pracy. Publiczna wypowiedź obejmowała całą Polskę i nie wskazywała liczby osób w poszczególnych miastach."
+      ],
+      "sources": ["kruk-bankier", "kruk-tysol"]
+    },
+    {
+      "slug": "telmex-biskupiec-2026-plan-likwidacji",
+      "title": "Telmex planuje likwidację zakładu w Biskupcu",
+      "company": "telmex",
+      "plant": "telmex-biskupiec",
+      "sector": "przemysl-meblarski",
+      "region": "warmińsko-mazurskie",
+      "city": "Biskupiec",
+      "kind": "loss",
+      "stage": "Zgłoszenie do urzędu",
+      "date": "2026-11-16",
+      "scheduled": "Etapami od grudnia 2026 r. do sierpnia 2027 r.",
+      "planned": 172,
+      "description": "Według Radia Olsztyn plan dotyczy 172 pracowników fabryki mebli w Biskupcu. Urząd pracy potwierdził otrzymanie zgłoszenia.",
+      "details": [
+        "Radio Olsztyn podało, że pracodawca poinformował załogę o planie 20 października i przewiduje trzy etapy zwolnień. Liczba 172 odnosi się do pracowników objętych planem.",
+        "Dyrektorka Urzędu Pracy dla Powiatu Olsztyńskiego opisała przygotowania do wsparcia pracowników, w tym pośrednictwo pracy i pomoc w zmianie kwalifikacji."
+      ],
+      "sources": ["telmex-radio"]
+    },
+    {
+      "slug": "tn-polska-krasnik-2026-zwolnienia-grupowe",
+      "title": "TN Polska planuje zwolnienia i zamknięcie zakładu w Kraśniku",
+      "company": "tn-polska",
+      "plant": "tn-polska-krasnik",
+      "sector": "przemysl",
+      "region": "lubelskie",
+      "city": "Kraśnik",
+      "kind": "loss",
+      "stage": "Zgłoszenie do urzędu",
+      "date": "2026-11-05",
+      "scheduled": "Zakończenie działalności zakładu planowane do końca września 2027 r.",
+      "planned": 255,
+      "description": "PUP w Kraśniku potwierdził zgłoszenie zwolnień grupowych. Przewodniczący zakładowej Solidarności wskazał, że plan obejmuje 255 osób.",
+      "details": [
+        "5 listopada dyrektor PUP potwierdził otrzymanie zawiadomienia o zamiarze zwolnień grupowych. Przewodniczący zakładowej Solidarności w rozmowie z PAP potwierdził plan obejmujący 255 osób.",
+        "Burmistrz poinformował, że zgodnie z przekazanymi mu informacjami działalność fabryki ma zakończyć się do końca września 2027 r."
+      ],
+      "sources": ["tn-pup", "tn-burmistrz", "tn-pap"],
+      "updates": [
+        {
+          "date": "2026-11-12",
+          "title": "PUP w Kraśniku odnotował zgłoszenia potencjalnych pracodawców",
+          "description": "Dyrektor PUP powiedział Radiu Lublin, że firmy z branży obróbki metali zgłaszają zainteresowanie zatrudnieniem osób objętych planem. Informacja dotyczy wsparcia pracowników.",
+          "source": "tn-wsparcie"
+        }
+      ]
+    },
+    {
+      "slug": "rafil-radom-2026-likwidacja",
+      "title": "RAFIL w Radomiu — likwidacja zakładu i przeprowadzone zwolnienia",
+      "company": "rafil",
+      "plant": "rafil-radom",
+      "sector": "przemysl-chemiczny",
+      "region": "mazowieckie",
+      "city": "Radom",
+      "kind": "loss",
+      "stage": "Zwolnienia przeprowadzone",
+      "date": "2026-07-31",
+      "date_label": "Data uchwały o likwidacji",
+      "scheduled": "Okres potwierdzonych zwolnień: lipiec–sierpień 2026 r.",
+      "confirmed": 71,
+      "description": "WUP w Warszawie wykazał 36 osób zwolnionych w lipcu i 35 w sierpniu 2026 r. w związku z likwidacją zakładu.",
+      "details": [
+        "Grupa Śnieżka podała, że 31 lipca 2026 r. walne zgromadzenie RAFIL podjęło uchwałę o rozwiązaniu spółki i otwarciu likwidacji.",
+        "Liczba 71 obejmuje dwa miesiące, za które urząd podał potwierdzone liczby dla zakładu. W sierpniowej liczbie 35 osób WUP uwzględnił 32 ze zgłoszeń lipcowych i 3 ze zgłoszenia z sierpnia."
+      ],
+      "sources": ["rafil-sniezka", "wup-lipiec", "wup-sierpien"],
+      "updates": [
+        {
+          "date": "2026-08-26",
+          "title": "WUP podał, że w lipcu w RAFIL zwolniono 36 osób",
+          "description": "W raporcie za lipiec WUP w Warszawie wykazał 36 osób faktycznie zwolnionych w tym miesiącu w związku z likwidacją zakładu.",
+          "source": "wup-lipiec"
+        },
+        {
+          "date": "2026-09-09",
+          "title": "WUP podał liczbę zwolnień w RAFIL za sierpień",
+          "description": "Urząd wykazał kolejne 35 osób zwolnionych w sierpniu. Łącznie w raportach za lipiec i sierpień pojawia się 71 zwolnionych osób.",
+          "source": "wup-sierpien"
+        }
+      ]
+    },
+    {
+      "slug": "carrefour-warszawa-2026-zwolnienia-grupowe",
+      "title": "Carrefour zgłosił plan zwolnień grupowych w Warszawie",
+      "company": "carrefour",
+      "sector": "handel",
+      "region": "mazowieckie",
+      "city": "Warszawa",
+      "kind": "loss",
+      "stage": "Zgłoszenie do urzędu",
+      "date": "2026-09-09",
+      "scheduled": "Według zgłoszenia: wrzesień i październik 2026 r.",
+      "planned": 90,
+      "description": "Sierpniowy raport WUP opisuje warszawskie zgłoszenie Carrefour obejmujące planowane zwolnienia 90 osób.",
+      "details": [
+        "W opublikowanym 9 września raporcie WUP wskazał, że zamiar zwolnień zgłoszono w sierpniu. Liczba 90 pochodzi ze zgłoszenia, które urząd opisał wraz z planowanym terminem realizacji."
+      ],
+      "sources": ["wup-sierpien"]
+    },
+    {
+      "slug": "veolia-warszawa-2026-zmiana-warunkow-pracy",
+      "title": "Veolia zgłosiła wypowiedzenia zmieniające warunki pracy i płacy",
+      "company": "veolia-energia",
+      "sector": "energetyka",
+      "region": "mazowieckie",
+      "city": "Warszawa",
+      "kind": "terms",
+      "stage": "Zgłoszenie do urzędu",
+      "date": "2026-09-09",
+      "scheduled": "Według zgłoszenia: do końca września 2026 r.",
+      "planned": 595,
+      "description": "WUP w Warszawie podał, że zgłoszenie Veolii dotyczy wypowiedzeń zmieniających warunki pracy i płacy dla 595 osób.",
+      "details": [
+        "Raport urzędu klasyfikuje 595 osób jako objęte planowanymi wypowiedzeniami zmieniającymi. Źródło nie podaje, ile umów faktycznie rozwiązano w wyniku tej zmiany."
+      ],
+      "sources": ["wup-sierpien"]
+    },
+    {
+      "slug": "brainrocket-warszawa-2026-zwolnienia-grupowe",
+      "title": "BrainRocket zgłosił plan zwolnień grupowych w Warszawie",
+      "company": "brainrocket",
+      "sector": "technologie",
+      "region": "mazowieckie",
+      "city": "Warszawa",
+      "kind": "loss",
+      "stage": "Zgłoszenie do urzędu",
+      "date": "2026-09-09",
+      "scheduled": "Według zgłoszenia: od września do grudnia 2026 r.",
+      "planned": 150,
+      "description": "WUP w Warszawie podał, że sierpniowe zgłoszenie BrainRocket Poland obejmowało planowane zwolnienia 150 osób.",
+      "details": [
+        "Urząd opublikował informację o planie 9 września 2026 r. Liczba dotyczy zgłoszonego zamiaru dla Warszawy."
+      ],
+      "sources": ["wup-sierpien"]
+    },
+    {
+      "slug": "velobank-2026-zwolnienia-grupowe",
+      "title": "VeloBank planuje zwolnienia grupowe po integracji",
+      "company": "velobank",
+      "sector": "finanse",
+      "region": "Polska",
+      "city": "",
+      "kind": "loss",
+      "stage": "Regulamin zwolnień",
+      "date": "2026-06-23",
+      "scheduled": "Etapami do 31 marca 2027 r.",
+      "upper": 950,
+      "description": "VeloBank ustalił górną granicę 950 osób dla planowanej redukcji. WUP odrębnie wykazał w zgłoszeniu 350 wypowiedzeń zmieniających warunki pracy i płacy.",
+      "details": [
+        "VeloBank powiązał zwolnienia z organizacją pracy po integracji działalności detalicznej przejętej od Citi Handlowego. 14 lipca bank poinformował o zakończeniu konsultacji bez porozumienia ze związkami i wdrożeniu regulaminu.",
+        "W sierpniu WUP w Warszawie opublikował lipcowe zgłoszenie obejmujące łącznie 1300 osób, w tym 350 z wypowiedzeniami zmieniającymi warunki pracy i płacy. Limit 950 odnosi się do planowanych zwolnień."
+      ],
+      "sources": ["velo-komunikat", "velo-bankier", "wup-lipiec"],
+      "updates": [
+        {
+          "date": "2026-07-14",
+          "title": "VeloBank zakończył konsultacje i ogłosił wdrożenie regulaminu",
+          "description": "Bank podał górną granicę 950 osób i harmonogram do końca marca 2027 r. Konsultacje zakończyły się bez porozumienia ze związkami zawodowymi.",
+          "source": "velo-komunikat"
+        },
+        {
+          "date": "2026-08-26",
+          "title": "WUP rozbił zgłoszenie VeloBanku na zwolnienia i zmianę warunków",
+          "description": "Urząd opisał zgłoszenie dla 1300 osób, w tym 350 pracowników objętych wypowiedzeniami zmieniającymi warunki pracy i płacy.",
+          "source": "wup-lipiec"
+        }
+      ]
+    },
+    {
+      "slug": "siemens-mobility-gadki-2026-centrum-serwisowe",
+      "title": "Siemens Mobility buduje centrum serwisowe w Gądkach",
+      "company": "siemens-mobility",
+      "plant": "siemens-mobility-gadki",
+      "sector": "transport-i-logistyka",
+      "region": "wielkopolskie",
+      "city": "Gądki",
+      "kind": "gain",
+      "stage": "Budowa w toku",
+      "date": "2026-09-14",
+      "scheduled": "Otwarcie planowane na koniec 2027 r.",
+      "upper": 50,
+      "description": "Siemens Mobility potwierdził rozpoczęcie budowy centrum serwisowego i plan zatrudnienia do 50 osób w pierwszym etapie.",
+      "details": [
+        "Inwestycja ma skupić serwis lokomotyw w Gądkach koło Poznania. Listopadowy komunikat Siemens Mobility wyznaczył koniec 2027 r. jako planowany termin otwarcia i podał limit zatrudnienia dla pierwszego etapu."
+      ],
+      "sources": ["siemens-budowa", "siemens-zapowiedz"],
+      "updates": [
+        {
+          "date": "2026-11-10",
+          "title": "Siemens Mobility rozpoczął budowę centrum w Gądkach",
+          "description": "Siemens Mobility podał plan zatrudnienia do 50 osób w pierwszym etapie i termin otwarcia planowany na koniec 2027 r.",
+          "source": "siemens-budowa"
+        }
+      ]
+    },
+    {
+      "slug": "grupa-swit-raciborz-2026-wznowienie-produkcji",
+      "title": "Grupa ŚWIT planuje wznowić produkcję w Raciborzu",
+      "company": "grupa-swit",
+      "plant": "grupa-swit-raciborz",
+      "sector": "przemysl-chemiczny",
+      "region": "śląskie",
+      "city": "Racibórz",
+      "kind": "gain",
+      "stage": "Zapowiedź",
+      "date": "2026-11-02",
+      "scheduled": "Wznowienie produkcji planowane do marca 2027 r.",
+      "upper": 120,
+      "description": "Miasto Racibórz podało, że w dawnym zakładzie Henkel po wznowieniu produkcji pracę może znaleźć do 120 osób.",
+      "details": [
+        "Na konferencji z władzami miasta Grupa ŚWIT poinformowała o nabyciu aktywów dawnego zakładu Henkel. W pierwszej kolejności inwestor chce odtworzyć produkcję środków piorących i szukać osób znających stosowane wcześniej technologie.",
+        "Limit 120 opisuje docelowe zatrudnienie wskazane podczas ogłoszenia inwestycji."
+      ],
+      "sources": ["swit-raciborz"]
+    },
+    {
+      "slug": "pratt-whitney-rzeszow-2026-rozbudowa",
+      "title": "Pratt & Whitney rozpoczyna rozbudowę zakładu w Rzeszowie",
+      "company": "pratt-whitney",
+      "plant": "pratt-whitney-rzeszow",
+      "sector": "przemysl-lotniczy",
+      "region": "podkarpackie",
+      "city": "Rzeszów",
+      "kind": "gain",
+      "stage": "Budowa w toku",
+      "date": "2026-10-23",
+      "scheduled": "Uruchomienie planowane w 2028 r.",
+      "above": 120,
+      "description": "RTX ogłosił rozpoczęcie rozbudowy w Rzeszowie i plan utworzenia ponad 120 miejsc pracy.",
+      "details": [
+        "Nowy obiekt zwiększy możliwości produkcyjne zakładu lotniczego. Spółka przewiduje uruchomienie obiektu w 2028 r. i wiąże z nim plan utworzenia ponad 120 miejsc pracy."
+      ],
+      "sources": ["pratt-rtx"]
+    },
+    {
+      "slug": "amazon-dobromierz-2026-centrum-logistyczne",
+      "title": "Amazon otworzył centrum logistyczne w Dobromierzu",
+      "company": "amazon",
+      "plant": "amazon-dobromierz",
+      "sector": "transport-i-logistyka",
+      "region": "dolnośląskie",
+      "city": "Dobromierz",
+      "kind": "gain",
+      "stage": "Otwarcie i rekrutacja",
+      "date": "2026-06-30",
+      "scheduled": "Otwarcie 21 września 2026 r. Zatrudnienie planowane do końca 2026 r.",
+      "above": 1000,
+      "description": "Inwestor otworzył centrum logistyczne i zapowiedział ponad 1 000 stałych miejsc pracy do końca 2026 r.",
+      "details": [
+        "W czerwcu Amazon zakładał otwarcie w październiku. Inwestor i gmina potwierdzili otwarcie 21 września 2026 r.",
+        "Komunikat z otwarcia zapowiada ponad 1 000 stałych miejsc pracy do końca 2026 r. i informuje o trwającej rekrutacji."
+      ],
+      "sources": ["amazon-otwarcie", "amazon-zapowiedz", "amazon-gmina"],
+      "updates": [
+        {
+          "date": "2026-09-21",
+          "title": "Amazon otworzył centrum przed pierwotnie wskazanym terminem",
+          "description": "Otwarcie nastąpiło we wrześniu. Wcześniej Amazon zapowiadał październik. W dniu otwarcia firma podała, że rekrutacja trwa i oczekuje ponad 1 000 stałych miejsc pracy do końca 2026 r.",
+          "source": "amazon-otwarcie"
+        }
+      ]
+    }
+  ]
+}

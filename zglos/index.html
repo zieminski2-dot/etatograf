@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zgłoś zdarzenie lub korektę · Etatograf</title><meta name="description" content="Przekaż publiczne źródło dotyczące zatrudnienia albo wskaż informację wymagającą korekty.">
+<link rel="canonical" href="https://etatograf.pl/zglos/"><meta name="theme-color" content="#f8f7f0">
+<meta property="og:type" content="website"><meta property="og:title" content="Zgłoś zdarzenie lub korektę"><meta property="og:description" content="Przekaż publiczne źródło dotyczące zatrudnienia albo wskaż informację wymagającą korekty."><meta property="og:url" content="https://etatograf.pl/zglos/">
+<link rel="alternate" type="application/rss+xml" title="Etatograf – nowe zdarzenia" href="/rss.xml">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/portal.css"></head>
+<body class="portal-page"><a class="skip" href="#content">Przejdź do treści</a><header><div class="wrap head"><a class="brand" href="/#mapa" aria-label="Etatograf – strona główna"><img src="/assets/logo.svg" alt="" width="39" height="39">Etatograf<span>.</span></a><nav aria-label="Nawigacja"><a href="/#mapa">Mapa rynku</a><a href="/zwolnienia/">Zwolnienia</a><a href="/firmy/">Firmy</a><a href="/rynek-pracy/">Moja okolica</a><a href="/zarobki/">Zarobki</a><a href="/zawody/">Zawody i AI</a></nav><a class="alert-btn" id="alerts" href="/alerty/">Alerty</a></div></header>
+<main class="wrap portal-main" id="content"><nav class="portal-breadcrumb" aria-label="Ścieżka nawigacji"><a href="/">Etatograf</a><span aria-hidden="true">/</span><a href="/serwis/">Dla czytelników i mediów</a></nav>
+<div class="portal-title"><h1>Zgłoś zdarzenie lub korektę</h1><p>Przekaż publiczne źródło dotyczące zatrudnienia albo wskaż informację wymagającą korekty.</p></div>
+<article class="portal-body"><p>Zgłoszenia są publiczne. Podawaj informacje i dokumenty, które można publicznie udostępnić.
+Przed opublikowaniem zgłoszenia możesz je przejrzeć na GitHubie po zalogowaniu.</p>
+<form data-issue-form action="https://github.com/zieminski2-dot/etatograf/issues/new" method="get" hidden>
+  <p><label for="issue-kind">Rodzaj zgłoszenia</label><br>
+    <select id="issue-kind" name="kind" required>
+      <option value="">Wybierz rodzaj</option>
+      <option>Nowe zdarzenie</option><option>Aktualizacja</option><option>Korekta</option>
+    </select></p>
+  <p><label for="issue-company">Firma lub zakład</label><br>
+    <input id="issue-company" name="company" required></p>
+  <p><label for="issue-source">Adres publicznego źródła</label><br>
+    <input type="url" id="issue-source" name="source" required placeholder="https://…"></p>
+  <p><label for="issue-comment">Komentarz</label><br>
+    <textarea id="issue-comment" name="comment" rows="5" cols="56" required aria-describedby="issue-comment-help"></textarea><br>
+    <small id="issue-comment-help">Podaj lokalizację, datę komunikatu i adres karty Etatografu, jeśli zgłoszenie jej dotyczy.</small></p>
+  <button type="submit">Przejdź do zgłoszenia na GitHubie</button>
+</form>
+<p data-issue-fallback><a href="https://github.com/zieminski2-dot/etatograf/issues/new?title=Etatograf+%E2%80%93+zg%C5%82oszenie&amp;body=Rodzaj+zg%C5%82oszenia+%28nowy+wpis+%2F+aktualizacja+%2F+korekta%29%3A%0A%0AFirma+i+miejsce%3A+%0A%0AAdres+publicznego+%C5%BAr%C3%B3d%C5%82a%3A+%0A%0AData+komunikatu%3A+%0A%0ACzego+dotyczy+zg%C5%82oszenie%3F+%0A%0AAdres+karty+Etatografu%2C+je%C5%9Bli+dotyczy%3A+">Otwórz formularz zgłoszenia w GitHub Issues</a>.</p>
+<script defer src="/alert-tools.js"></script></article></main>
+<footer><div class="wrap foot"><a class="brand mini" href="/"><img src="/assets/logo.svg" alt="" width="26" height="26">Etatograf<span>.</span></a><a href="/raporty-urzedow/">Raporty urzędów</a><a href="/europa/polska-niemcy/">Polska i Europa</a><a href="/kapital/">Kapitał firm</a><a href="/serwis/">Dla czytelników i mediów</a><a href="/zrodla/">Źródła</a><button id="analytics-settings" hidden>Ustawienia prywatności</button></div></footer><section id="analytics-consent" class="analytics-consent" aria-label="Ustawienia prywatności" hidden>
+  <strong>Statystyki odwiedzin</strong>
+  <p>Za Twoją zgodą użyjemy Google Analytics i jego plików cookie, aby mierzyć ruch w Etatografie. Zgodę możesz zmienić w stopce.</p>
+  <button type="button" id="analytics-no">Odrzucam</button>
+  <button type="button" id="analytics-yes">Zgadzam się</button>
+</section><script defer src="/analytics.js"></script></body></html>

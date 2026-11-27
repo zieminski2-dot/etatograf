@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 363" width="720" height="363" role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">Zdarzenia w rejestrze Etatografu – tydzień 27, 2026</title>
+<desc id="chart-desc">zwolnienia 0, nowe miejsca pracy 1, zmiany warunków pracy 0, aktualizacje 0. Dane dotyczą wpisów, w tym aktualizacji, z okresu 29.06.2026–05.07.2026.</desc>
+<rect x="1" y="1" width="718" height="361" rx="16" fill="#f8f7f0" stroke="#d9dfd0" stroke-width="2"/>
+<g font-family="Inter, system-ui, sans-serif" fill="#243428">
+<text x="30" y="43" font-size="26" font-weight="700">Zdarzenia w rejestrze Etatografu</text>
+<text x="30" y="70" font-size="15" fill="#4f5e50">29.06.2026–05.07.2026 · tydzień 27 (ISO)</text>
+<text x="286" y="101" font-size="13" font-weight="650" fill="#4f5e50">Liczba wpisów</text>
+<line x1="286.00" y1="115" x2="286.00" y2="264" stroke="#d7dfd2"/><text x="286.00" y="286" text-anchor="middle" font-size="13" fill="#4f5e50">0</text><line x1="469.00" y1="115" x2="469.00" y2="264" stroke="#d7dfd2"/><text x="469.00" y="286" text-anchor="middle" font-size="13" fill="#4f5e50">1</text><line x1="652.00" y1="115" x2="652.00" y2="264" stroke="#d7dfd2"/><text x="652.00" y="286" text-anchor="middle" font-size="13" fill="#4f5e50">2</text><text x="30" y="142" font-size="17">Zwolnienia</text><rect x="286" y="125" width="0.00" height="22" rx="4" fill="#944c49"/><text x="296.00" y="142" font-size="17" font-weight="700">0</text><text x="30" y="180" font-size="17">Nowe miejsca pracy</text><rect x="286" y="163" width="183.00" height="22" rx="4" fill="#376d55"/><text x="479.00" y="180" font-size="17" font-weight="700">1</text><text x="30" y="218" font-size="17">Zmiany warunków pracy</text><rect x="286" y="201" width="0.00" height="22" rx="4" fill="#6b5989"/><text x="296.00" y="218" font-size="17" font-weight="700">0</text><text x="30" y="256" font-size="17">Aktualizacje</text><rect x="286" y="239" width="0.00" height="22" rx="4" fill="#536f7c"/><text x="296.00" y="256" font-size="17" font-weight="700">0</text>
+<path d="M30 306H690" stroke="#d7dfd2"/>
+<text x="30" y="330" font-size="12" fill="#4f5e50">Źródło: rejestr zdarzeń Etatografu · etatograf.pl/raporty/tydzien/2026-w27/</text>
+<text x="30" y="349" font-size="12" fill="#4f5e50">Jednostka: wpis w rejestrze. Aktualizacje policzono osobno.</text>
+</g>
+</svg>

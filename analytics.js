@@ -10,13 +10,13 @@
   let loaded = false;
   let saved = null;
   try { saved = localStorage.getItem(preference); } catch {}
+  function gtag() { window.dataLayer.push(arguments); }
 
   function enableMeasurement() {
     window[disabledFlag] = false;
     if (loaded) return;
     loaded = true;
     window.dataLayer = window.dataLayer || [];
-    function gtag() { window.dataLayer.push(arguments); }
     gtag('js', new Date());
     gtag('config', measurementId, {
       allow_google_signals: false,
@@ -50,4 +50,28 @@
   document.getElementById('analytics-yes').onclick = () => choose(true);
   panel.hidden = saved === 'yes' || saved === 'no';
   if (saved === 'yes') enableMeasurement();
+  function measure(metric) {
+    if (loaded && !window[disabledFlag]) gtag('event', metric, {page_path: location.pathname});
+  }
+  document.addEventListener('change', event => {
+    if (event.target.closest('[data-event-filters], [data-exposure-filters], [data-portal-search]')) measure('filter_use');
+    else if (location.pathname === '/porownaj/rynki-pracy/' && event.target.matches('select')) measure('compare_run');
+  });
+  document.addEventListener('submit', event => {
+    if (event.target.matches('[data-pay-tool]')) measure('compare_run');
+  });
+  document.addEventListener('click', event => {
+    if (!loaded || window[disabledFlag]) return;
+    const link = event.target.closest('a[href]');
+    if (!link || !link.closest('main')) return;
+    const dest = new URL(link.href);
+    let metric;
+    if (location.pathname === '/zglos/' && dest.hostname === 'github.com') metric = 'submission_open';
+    else if (dest.origin !== location.origin && /^https?:$/.test(dest.protocol)) metric = 'source_open';
+    else if (link.hasAttribute('download') || /\.(csv|svg)$/.test(dest.pathname)) metric = 'report_download';
+    else if (dest.pathname.endsWith('.xml') && /rss/.test(dest.pathname)) metric = 'rss_open';
+    else if (dest.pathname.startsWith('/porownaj/') || dest.pathname.includes('/porownania/')) metric = 'compare_open';
+    else if (location.pathname.startsWith('/zdarzenia/') && dest.pathname.startsWith('/firmy/')) metric = 'company_open';
+    if (metric) measure(metric);
+  });
 })();

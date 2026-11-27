@@ -31,6 +31,7 @@ const state={kind:'loss',period:'3',region:'',sector:'',search:'',mode:'map',euM
 const routeNames=['mapa','raporty','europa','kapital','zrodla'];
 let lastTrigger=null;
 const isServer=()=>/^https?:$/.test(location.protocol);
+const isLocalBackend=()=>isServer() && ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 function header(k,title,highlight,desc,stamp=''){
  return '<div class="intro"><div><div class="kicker"><i class="live-dot"></i>'+k+'</div><h1>'+title+' <span class="marker">'+highlight+'</span></h1><p>'+desc+'</p></div>'+(stamp?'<div class="date-stamp">'+icon('calendar')+esc(stamp)+'</div>':'')+'</div>';
 }
@@ -109,7 +110,7 @@ function polishMap(rows,color,capital=false){
  return mapShell(defs+land+areas+'<path class="county" d="'+D.geo.counties+'"/>'+foreign+labels+(thematic?'':pins)+annotation,capital?'Punkt wskazuje siedzibę lub zakład':'Kliknij punkt lub województwo').replace('<div class="compass">',toggle+'<div class="compass">');
 }
 function showDialog(html){if(!dlg.open)lastTrigger=document.activeElement;$('#dialogBody').innerHTML=html;if(!dlg.open)dlg.showModal();$('#dismiss').focus();}
-function showEvent(id){const e=D.events.find(r=>r.id===id);if(!e)return;const loss=e.kind==='loss';showDialog('<div class="kicker">Karta zdarzenia · ERM</div><h2>'+esc(e.name)+'</h2><div class="detail-num '+(loss?'neg':'pos')+'">'+(loss?'−':'+')+nf(e.count)+(e.max?'–'+nf(e.max):'')+'</div><div>'+(loss?'miejsc objętych zapowiedzią redukcji':'planowanych nowych miejsc pracy')+'</div><div class="detail-grid"><div><small>Ogłoszenie</small>'+shortDate(e.date)+'</div><div><small>Lokalizacja</small>'+esc(e.city)+'</div><div><small>Branża</small>'+esc(e.sector)+'</div><div><small>Zmiana</small>'+esc(e.type)+'</div></div>'+(e.note?'<p>'+esc(e.note)+'</p>':'')+sourceLink(e.url,'Karta Eurofound')+(e.second?'<p>'+sourceLink(e.second,'Dodatkowe źródło')+'</p>':''));}
+function showEvent(id){const e=D.events.find(r=>r.id===id);if(!e)return;const loss=e.kind==='loss';showDialog('<div class="kicker">Karta zdarzenia · ERM</div><h2>'+esc(e.name)+'</h2><div class="detail-num '+(loss?'neg':'pos')+'">'+(e.id==='204566'?'do ':(loss?'−':'+'))+nf(e.count)+(e.max?'–'+nf(e.max):'')+'</div><div>'+(loss?'miejsc objętych zapowiedzią redukcji':'planowanych nowych miejsc pracy')+'</div><div class="detail-grid"><div><small>Ogłoszenie</small>'+shortDate(e.date)+'</div><div><small>Lokalizacja</small>'+esc(e.city)+'</div><div><small>Branża</small>'+esc(e.sector)+'</div><div><small>Zmiana</small>'+esc(e.type)+'</div></div>'+(e.note?'<p>'+esc(e.note)+'</p>':'')+((window.ETATOGRAF_LINKS||{})[e.id]?'<p><a class="sourcebtn" href="'+(location.protocol==='file:'?'https://etatograf.pl':'')+esc(window.ETATOGRAF_LINKS[e.id])+'">Szczegóły i aktualizacje zdarzenia '+icon('arrow')+'</a></p>':'')+sourceLink(e.url,'Karta Eurofound')+(e.second?'<p>'+sourceLink(e.second,'Dodatkowe źródło')+'</p>':''));}
 function reportsPage(){
  const rows=D.official.filter(r=>r.area===state.area),years=[...new Set(rows.map(r=>r.period.slice(0,4)))].sort().reverse();if(!years.includes(state.year))state.year=years[0];const series={};for(const r of rows.filter(r=>r.period.startsWith(state.year))){(series[r.period]??={})[r.kind]=r;}
  const months=Object.keys(series).sort(),max=Math.max(1,...Object.values(series).flatMap(o=>Object.values(o).map(r=>r.people)));
@@ -203,7 +204,9 @@ document.addEventListener('click',e=>{
   default:return;
  }render();
 });
-$('#alerts').innerHTML=icon('bell')+'Alerty e-mail';$('#alerts').onclick=showAlerts;$('#dismiss').innerHTML=icon('x');$('#dismiss').onclick=()=>dlg.close();dlg.addEventListener('close',()=>lastTrigger?.focus());dlg.onclick=e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();}};
+$('#alerts').innerHTML=icon('bell')+'Alerty';
+if (isLocalBackend()) $('#alerts').onclick=e=>{ if (D.backend && D.mail) { e.preventDefault(); showAlerts(); } };
+$('#dismiss').innerHTML=icon('x');$('#dismiss').onclick=()=>dlg.close();dlg.addEventListener('close',()=>lastTrigger?.focus());dlg.onclick=e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();}};
 window.addEventListener('hashchange',initRoute);initRoute();
-async function synchronize(){if(!isServer())return;try{const r=await fetch('/api/atlas',{cache:'no-store'});if(!r.ok)return;const j=await r.json();D={...D,...j,backend:true};if(!dlg.open&&!['INPUT','SELECT'].includes(document.activeElement?.tagName))render();}catch{/* The checked-in atlas remains available offline. */}}
-synchronize();setInterval(synchronize,300000);
+async function synchronize(){if(!isLocalBackend())return;try{const r=await fetch('/api/atlas',{cache:'no-store'});if(!r.ok)return;const j=await r.json();D={...D,...j,backend:true};if(!dlg.open&&!['INPUT','SELECT'].includes(document.activeElement?.tagName))render();}catch{/* The checked-in atlas remains available offline. */}}
+if (isLocalBackend()) { synchronize(); setInterval(synchronize,300000); }

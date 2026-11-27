@@ -1,0 +1,84 @@
+[
+  {
+    "name": "Dino Polska",
+    "place": "Krotoszyn",
+    "control": "Polska",
+    "owner": "Tomasz Biernacki z podmiotem zależnym",
+    "evidence": "51,16% głosów na walnym zgromadzeniu.",
+    "source": "https://grupadino.pl/akcjonariat/",
+    "profit": "1 147 066 000 zł",
+    "year": 2025,
+    "profitInfo": "Cały jednostkowy zysk netto Dino Polska S.A. za 2025 r. przeznaczono na kapitał zapasowy. Uchwała dokumentuje podział wyniku polskiej spółki. Miejsce późniejszego wydania tych środków wymaga odrębnych danych.",
+    "report": "https://grupadino.pl/wp-content/uploads/2026/06/PL_uchwaly-Zwyczajnego-Walnego-Zgromadzenia-DINO-POLSKA-SA-22-VI-2026.pdf",
+    "point": "Siedziba",
+    "flow": "Kapitał zapasowy"
+  },
+  {
+    "name": "Szpital Miejski w Miastku",
+    "place": "Miastko",
+    "control": "Polska",
+    "owner": "Gmina Miastko",
+    "evidence": "Właścicielem placówki jest gmina Miastko.",
+    "source": "https://apps.eurofound.europa.eu/restructuring-events/detail/301253",
+    "point": "Placówka"
+  },
+  {
+    "name": "TN Polska",
+    "place": "Krasnik",
+    "control": "Zagranica",
+    "owner": "Tsubaki Nakashima · Japonia",
+    "evidence": "Zakład produkujący elementy łożysk należy do japońskiej grupy Tsubaki Nakashima.",
+    "source": "https://apps.eurofound.europa.eu/restructuring-events/detail/301439",
+    "point": "Zakład"
+  },
+  {
+    "name": "Maripol Meble Polska",
+    "place": "Kobylnica",
+    "control": "Zagranica",
+    "owner": "Polipol · Niemcy",
+    "evidence": "Polska spółka produkująca meble tapicerowane należy do niemieckiej grupy Polipol.",
+    "source": "https://apps.eurofound.europa.eu/restructuring-events/detail/301445",
+    "point": "Zakład"
+  },
+  {
+    "name": "Franklin Products",
+    "place": "Walbrzyskie",
+    "control": "Zagranica",
+    "owner": "Franklin Products · USA",
+    "evidence": "Producent wyposażenia lotniczego w Dzierżoniowie jest spółką zależną firmy amerykańskiej.",
+    "source": "https://apps.eurofound.europa.eu/restructuring-events/detail/301400",
+    "point": "Zakład"
+  },
+  {
+    "name": "KRUK",
+    "place": "Wrocław",
+    "control": "Rozproszony",
+    "owner": "Akcjonariat giełdowy",
+    "evidence": "Na 9 listopada 2026 r. Piotr Krupa wraz z fundacją rodzinną posiadał 8,70% głosów. Wśród ujawnionych akcjonariuszy są fundusze emerytalne.",
+    "source": "https://pl.kruk.eu/relacje-inwestorskie/o-spolce",
+    "point": "Siedziba"
+  },
+  {
+    "name": "Espersen Polska",
+    "place": "Koszalin",
+    "control": "Zagranica",
+    "owner": "Espersen · Dania",
+    "evidence": "Zakład przetwórstwa ryb w Koszalinie należy do duńskiej grupy Espersen.",
+    "source": "https://apps.eurofound.europa.eu/restructuring-events/detail/301001",
+    "point": "Zakład"
+  },
+  {
+    "name": "Orange Polska",
+    "place": "Warszawa",
+    "control": "Zagranica",
+    "owner": "Orange S.A. · Francja",
+    "evidence": "Orange S.A. posiada 664 999 999 akcji, czyli 50,67% kapitału spółki według zestawienia z 10 kwietnia 2026 r.",
+    "source": "https://www.orange-ir.pl/pl/akcje/",
+    "point": "Siedziba",
+    "profit": "800 538 062 zł",
+    "year": 2025,
+    "flow": "Dywidenda",
+    "profitInfo": "Całkowita dywidenda za 2025 r. wyniosła 0,61 zł na akcję. Wypłata nastąpiła 8 lipca 2026 r. Przy pakiecie wykazanym w kwietniu udział francuskiej Orange S.A. odpowiada około 405,65 mln zł brutto. Ta ostatnia kwota jest wyliczeniem na podstawie liczby akcji.",
+    "report": "https://www.orange-ir.pl/pl/rb-11-2026-decyzja-walnego-zgromadzenia-akcjonariuszy-dotyczaca-dywidendy/"
+  }
+]

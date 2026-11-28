@@ -1,0 +1,43 @@
+name: Check monthly archives on the public domain
+on:
+  push:
+    branches: ['data/mrpips-publication']
+    paths: ['.github/workflows/mrpips-live-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Read links, CSV, XML and historical county data over HTTPS
+        run: |
+          python3 - <<'PY'
+          import csv, io, json
+          from urllib.request import urlopen
+          from xml.etree import ElementTree as ET
+          url = "https://etatograf.pl"
+          def read(path):
+              with urlopen(url+path, timeout=60) as response:
+                  assert response.status == 200 and response.url.startswith(url+'/'), (path, response.status, response.url)
+                  print(response.status, path)
+                  return response.read()
+          root = '/eksport/zwolnienia-mrpips/'
+          archive = read('/zwolnienia/miesieczne/').decode()
+          assert 'styczeń 2001' in archive and 'Woj' in read('/monthly-layoffs.js').decode()
+          county = json.loads(read(root+'2009.json'))
+          assert county['2009-07']['2475'][4] == 60
+          latest = json.loads(read(root+'2026.json'))
+          assert latest['2026-10']['0000'][4] == 1962
+          legacy = list(csv.reader(io.StringIO(read(root+'przed-2009.csv').decode('utf-8-sig'))))
+          assert len(legacy) == 289
+          records = csv.reader(io.StringIO(read(root+'historia.csv').decode('utf-8-sig')), delimiter=';')
+          assert next(records)[-1] == 'źródło'
+          assert sum(1 for item in records) == 84910
+          article = url+'/zwolnienia/miesieczne/2026-10/'
+          assert ET.fromstring(read('/rss/zwolnienia-miesieczne.xml')).findtext('channel/item/link') == article
+          sitemap = {item.text for item in ET.fromstring(read('/sitemap.xml')).findall('.//{*}loc')}
+          assert len(sitemap) == 378 and article in sitemap
+          assert ('rel="canonical" href="'+article+'"') in read('/zwolnienia/miesieczne/2026-10/').decode()
+          print('Verified 84910 territorial rows, 288 early national/sector rows, 378 sitemap URLs.')
+          PY

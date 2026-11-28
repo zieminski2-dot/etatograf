@@ -38,8 +38,10 @@ jobs:
           path = Path("eksport/zwolnienia-mrpips/przed-2009.csv")
           coverage = json.loads(path.with_suffix(".json").read_text())
           rows = list(csv.reader(path.open()))[1:]
-          monthly = {row[0]: list(map(int, row[4:12])) for row in rows if row[3] == "ogółem"}
+          monthly = {row[0]: [int(value) if value else None for value in row[4:12]] for row in rows if row[3] == "ogółem"}
           assert len(monthly) == coverage["months"] and len(rows) == 3 * len(monthly)
+          if "2001-06" in monthly:
+              assert monthly["2001-06"] == [446, 15411, 639, 11992, 1943, None, 2107, None]
           assert monthly["2008-12"] == [137, 10299, 179, 5252, 361, 36940, 581, 26942]
           annual = defaultdict(list)
           for period, values in monthly.items():

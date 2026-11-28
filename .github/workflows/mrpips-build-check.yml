@@ -39,7 +39,7 @@ jobs:
             test -s /tmp/etatograf-$width.html
             python -c 'from pathlib import Path; import sys; html=Path(sys.argv[1]).read_text(); assert "Łódź · TERYT 1061</h3>" in html and "monthly-chart-title" in html and "2026-10" in html' "/tmp/etatograf-$width.html"
           done
-      - name: Count verified periods and territorial observations
+      - name: Count verified periods and sourced territorial observations
         run: |
           python3 - <<'PY' | tee -a _portal/etatograf/history/build-results.txt
           import json

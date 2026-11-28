@@ -1,0 +1,47 @@
+"""Validate public reports, archive completeness, and search discovery paths."""
+import csv
+import json
+import os
+from datetime import date
+from pathlib import Path
+import unittest
+from xml.etree import ElementTree as ET
+
+ROOT = Path(os.environ.get("ETATOGRAF_PUBLIC", Path(__file__).resolve().parents[1] / "public"))
+ARCHIVE = ROOT / "eksport/zwolnienia-mrpips"
+URL = "https://etatograf.pl/zwolnienia/miesieczne/"
+
+
+class Reports(unittest.TestCase):
+    def test_publication(self):
+        index = json.loads((ARCHIVE / "index.json").read_bytes())
+        periods = index["periods"]
+        articles = sorted(p for p, m in periods.items() if m["article"])
+        latest = articles[-1]
+        self.assertIn("2026-10", periods)
+        for path in ("index.html", "zwolnienia/index.html", "zwolnienia/miesieczne/index.html"):
+            self.assertIn("/zwolnienia/miesieczne/" + latest + "/", (ROOT / path).read_text())
+        feed = ET.parse(ROOT / "rss/zwolnienia-miesieczne.xml")
+        self.assertEqual(feed.findtext("channel/item/link"), URL + latest + "/")
+        self.assertIn(URL + latest + "/", (ROOT / "rss.xml").read_text())
+        sitemap = {u.findtext("{*}loc"):u.findtext("{*}lastmod") for u in ET.parse(ROOT / "sitemap.xml").getroot()}
+        records = 0
+        for year in sorted({p[:4] for p in periods}):
+            shard = json.loads((ARCHIVE / (year + ".json")).read_bytes())
+            for p, areas in shard.items():
+                meta = periods[p]
+                self.assertEqual(len(areas["0000"]), len(index["fields"]) + 1)
+                self.assertGreaterEqual(len(areas), 390)
+                records += len(areas)
+                self.assertLessEqual(date.fromisoformat(meta["published"]), date.fromisoformat(meta["modified"]))
+                if meta["article"]:
+                    self.assertEqual(sitemap[URL + p + "/"], meta["modified"])
+                    self.assertIn("application/ld+json", (ROOT / "zwolnienia/miesieczne" / p / "index.html").read_text())
+        with (ARCHIVE / "historia.csv").open(encoding="utf-8-sig", newline="") as f:
+            rows = csv.reader(f, delimiter=";")
+            next(rows)
+            self.assertEqual(sum(1 for _ in rows), records)
+
+
+if __name__ == "__main__":
+    unittest.main()

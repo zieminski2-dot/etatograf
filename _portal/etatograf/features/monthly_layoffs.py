@@ -276,16 +276,16 @@ class LayoffArchive:
                        f"Osobna seria miesięczna{span}{area}.</p>")
             earlier += self.national_before_2009()
         body = f"""
-        <section id="historia" aria-labelledby="powiaty-title"><h2 id="powiaty-title">Historia według powiatów</h2>
-        <p>Wybierz powiat, aby zobaczyć przebieg zgłoszeń i dokonanych zwolnień w czasie.</p>{method}
+        <section id="historia" aria-labelledby="powiaty-title"><h2 id="powiaty-title">Historia według województw i powiatów</h2>
+        <p>Wybierz Polskę, województwo lub powiat, aby porównać zgłoszenia ze zwolnieniami.</p>{method}
         <div class="monthly-controls" data-monthly-controls hidden>
-        <label>Szukaj powiatu <input type="search" id="monthly-county-query" autocomplete="off" placeholder="Nazwa lub kod TERYT"></label>
+        <label>Szukaj obszaru <input type="search" id="monthly-county-query" autocomplete="off" placeholder="Nazwa lub kod TERYT"></label>
         <label>Obszar <select id="monthly-county"></select></label>
         <label>Rok <select id="monthly-year"><option value="">Wszystkie lata</option>
         {''.join(f'<option value="{year}">{year}</option>' for year in years)}</select></label>
         <button type="button" id="monthly-download">Pobierz wybrane dane (CSV)</button></div>
         <p role="status" id="monthly-status"></p><div id="monthly-results"></div>
-        <noscript><p>Włącz JavaScript, aby wybrać powiat. Dane wszystkich powiatów można pobrać poniżej.</p></noscript>
+        <noscript><p>Włącz JavaScript, aby wybrać obszar. Dane wszystkich powiatów można pobrać poniżej.</p></noscript>
         <p>{csv}<a href="{EXPORT}index.json" download>Indeks danych (JSON)</a></p>{earlier}
         <details><summary>Dane wszystkich powiatów według roku (JSON)</summary><p>{downloads}</p></details>
         </section>

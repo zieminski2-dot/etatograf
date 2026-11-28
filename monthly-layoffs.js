@@ -27,13 +27,14 @@
     const fold = value => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/ł/g, "l");
     const format = value => value == null ? "—" : formatter.format(value);
     const csvCell = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
-    const isCounty = code => /^\d{4}$/.test(code) && !code.endsWith("00");
+    const isArea = code => /^\d{4}$/.test(code);
     const widthForChart = () => Math.min(704, Math.max(262, results.clientWidth - 18));
     let index;
     let data;
     let places;
     let shown = [];
-    let selected = new URLSearchParams(location.search).get("powiat") || "0000";
+    const params = new URLSearchParams(location.search);
+    let selected = params.get("powiat") || params.get("wojewodztwo") || "0000";
     let selectedMetric = "actual_people";
     let drawChart;
     let chartWidth;
@@ -205,7 +206,9 @@
             const names = new Map([["0000", "Polska"]]);
             for (const period of Object.keys(index.periods).sort().reverse()) {
                 for (const [code, row] of Object.entries(data[period] || {})) {
-                    if (isCounty(code) && !names.has(code)) names.set(code, row[0]);
+                    if (isArea(code) && !names.has(code)) {
+                        names.set(code, code.endsWith("00") ? "Woj. " + row[0].toLocaleLowerCase("pl") : row[0]);
+                    }
                 }
             }
             places = new Map([...names].sort(([left, a], [right, b]) => {
@@ -225,8 +228,9 @@
     county.addEventListener("change", () => {
         selected = county.value;
         const url = new URL(location.href);
-        if (selected === "0000") url.searchParams.delete("powiat");
-        else url.searchParams.set("powiat", selected);
+        url.searchParams.delete("powiat");
+        url.searchParams.delete("wojewodztwo");
+        if (selected !== "0000") url.searchParams.set(selected.endsWith("00") ? "wojewodztwo" : "powiat", selected);
         history.replaceState(null, "", url);
         render();
     });

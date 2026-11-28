@@ -13,6 +13,18 @@ URL = "https://etatograf.pl/zwolnienia/miesieczne/"
 
 
 class Reports(unittest.TestCase):
+    def test_national_archive_before_2009(self):
+        meta = json.loads((ARCHIVE / "przed-2009.json").read_bytes())
+        self.assertEqual((meta["first_period"], meta["last_period"], meta["months"]), ("2001-01", "2008-12", 96))
+        with (ARCHIVE / "przed-2009.csv").open(encoding="utf-8-sig", newline="") as rows:
+            national = {r["okres"]: r for r in csv.DictReader(rows) if r["sektor"] == "ogółem"}
+        self.assertEqual(len(national), 96)
+        self.assertEqual(national["2001-06"]["osoby objęte zgłoszeniami w miesiącu"], "15411")
+        self.assertEqual(national["2008-12"]["osoby zwolnione w miesiącu"], "5252")
+        html = (ROOT / "zwolnienia/miesieczne/index.html").read_text()
+        self.assertIn('id="przed-2009"', html)
+        self.assertIn("styczeń 2001", html)
+
     def test_publication(self):
         index = json.loads((ARCHIVE / "index.json").read_bytes())
         periods = index["periods"]

@@ -51,8 +51,17 @@ class Reports(unittest.TestCase):
                     self.assertIn("application/ld+json", (ROOT / "zwolnienia/miesieczne" / p / "index.html").read_text())
         with (ARCHIVE / "historia.csv").open(encoding="utf-8-sig", newline="") as f:
             rows = csv.reader(f, delimiter=";")
-            next(rows)
-            self.assertEqual(sum(1 for _ in rows), records)
+            self.assertEqual(next(rows)[-3:], ["zakres sprawozdania", "sposób wyliczenia", "źródło"])
+            csv_records = 0
+            for row in rows:
+                period, area = row[:2]
+                scope, method, source = row[-3:]
+                self.assertEqual(source, periods[period]["source"])
+                self.assertEqual(scope, "zwolnienia z przyczyn dotyczących zakładu pracy" if period < "2010-01" else "zwolnienia grupowe")
+                summed = area in periods[period].get("summed_areas", [])
+                self.assertEqual(method, "suma danych powiatowych" if summed else "dane ze sprawozdania")
+                csv_records += 1
+            self.assertEqual(csv_records, records)
 
 
 if __name__ == "__main__":

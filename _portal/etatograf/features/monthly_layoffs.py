@@ -310,7 +310,7 @@ class LayoffArchive:
         ET.SubElement(channel, "language").text = "pl-PL"
         ET.SubElement(channel, "atom:link", href=origin + RSS, rel="self", type="application/rss+xml")
         articles = sorted((page for page in pages if "published" in page),
-                          key=lambda page: (page["published"], page["path"]), reverse=True)
+                          key=lambda page: page["path"], reverse=True)
         if articles:
             ET.SubElement(channel, "lastBuildDate").text = rss_date(max(page["lastmod"] for page in articles))
         for page in articles:

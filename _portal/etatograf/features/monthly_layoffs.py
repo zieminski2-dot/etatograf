@@ -1,5 +1,6 @@
 """Monthly group layoff articles and the Ministry's historical county series."""
 
+import csv
 import json
 from datetime import date, datetime, timezone
 from email.utils import format_datetime
@@ -92,6 +93,7 @@ def rss_date(value):
 class LayoffArchive:
     def __init__(self, public):
         directory = public / EXPORT.strip("/")
+        self.legacy_csv = directory / "przed-2009.csv"
         index = directory / "index.json"
         self.periods = {}
         self.rows = {}
@@ -272,6 +274,7 @@ class LayoffArchive:
             area = f" · {escape(geography)}" if geography else ""
             earlier = (f'<p><a href="{EXPORT}przed-2009.csv" download>Pobierz dane sprzed 2009 r. (CSV)</a>. '
                        f"Osobna seria miesięczna{span}{area}.</p>")
+            earlier += self.national_before_2009()
         body = f"""
         <section id="historia" aria-labelledby="powiaty-title"><h2 id="powiaty-title">Historia według powiatów</h2>
         <p>Wybierz powiat, aby zobaczyć przebieg zgłoszeń i dokonanych zwolnień w czasie.</p>{method}
@@ -298,6 +301,28 @@ class LayoffArchive:
                        description="Dane MRPiPS o zgłoszonych i dokonanych zwolnieniach grupowych w Polsce. Porównaj miesiące i sprawdź historię powiatu.",
                        section="firmy", body=body, lastmod=max(info["modified"] for info in self.periods.values()))
         return [archive, *article_rows]
+
+
+    def national_before_2009(self):
+        if self.earlier_series is None:
+            return ""
+        with self.legacy_csv.open(encoding="utf-8-sig", newline="") as handle:
+            records = [row for row in csv.DictReader(handle) if row["sektor"] == "ogółem"]
+        years = sorted({row["okres"][:4] for row in records}, reverse=True)
+        output = ['<section id="przed-2009"><h2>Polska przed 2009 rokiem</h2>',
+                  '<p>Ówczesne sprawozdania obejmują zwolnienia z przyczyn dotyczących zakładu pracy. '
+                  'Wybierz rok, aby zobaczyć liczby krajowe za poszczególne miesiące. '
+                  'W pliku CSV dostępny jest również podział na sektor publiczny i prywatny.</p>']
+        for year in years:
+            selected = sorted((r for r in records if r["okres"].startswith(year)), key=lambda r: r["okres"], reverse=True)
+            rows = [(escape(month_label(r["okres"])), number(int(r["osoby objęte zgłoszeniami w miesiącu"])),
+                     number(int(r["osoby zwolnione w miesiącu"])), link(r["źródło"], "Tabela ministerstwa"))
+                    for r in selected]
+            output.append(f'<details><summary>{year} · {len(rows)} mies.</summary>' +
+                          table("Polska · " + year, ("Miesiąc", "Osoby objęte zgłoszeniami", "Osoby zwolnione", "Źródło"), rows)
+                          + '</details>')
+        output.append('</section>')
+        return ''.join(output)
 
     def rss(self, pages, origin):
         root = ET.Element("rss", version="2.0", attrib={"xmlns:atom": "http://www.w3.org/2005/Atom"})

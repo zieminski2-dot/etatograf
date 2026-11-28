@@ -24,7 +24,7 @@ def main():
         try:
             for p, digest in expected.items():
                 url = ORIGIN + "/" + p.removesuffix("index.html") if p.endswith("index.html") else ORIGIN + "/" + p
-                request = Request(f"{url}?version={rev}", headers={"User-Agent": "Etatograf publication check"})
+                request = Request(f"{url}?version={rev}-{time.time_ns()}", headers={"User-Agent": "Etatograf publication check"})
                 with urlopen(request, timeout=20) as response:
                     if sha256(response.read()).digest() != digest:
                         return False

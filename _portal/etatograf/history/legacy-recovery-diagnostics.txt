@@ -1,0 +1,17 @@
+Collecting xlrd==2.0.2
+  Downloading xlrd-2.0.2-py2.py3-none-any.whl.metadata (3.5 kB)
+Downloading xlrd-2.0.2-py2.py3-none-any.whl (96 kB)
+Installing collected packages: xlrd
+Successfully installed xlrd-2.0.2
+2001-06: found 0 valid tables of 1 candidates: [('Expected four pairs of establishments and persons', ['tablica 29. zgloszenia zwolnien i zwolnienia z przyczyn dotyczacych zakladu pracy .', '( w liczbach bezwzglednych).', 'czerwiec 2001 r.', 'w okresie sprawozdawczym    w koncu okresu sprawozdawczego', 'wyszczegolnienie z sektora publicznego  z sektora prywatnego  z sektora publicznego  z sektora prywatnego', 'zakladow osob zakladow osob zakladow osob zakladow', 'zgloszenia zwolnien', 'z prz.dot.zakl.pracy', 'zwolnienia z przycz.', 'dot.zakladu pracy', 'w tym z 3 mies.wypow x x x x'])]
+2002-02: found 2 valid tables of 2 candidates: []
+Covered 94/96 months
+2001 11 months; persons notified: 181459 persons dismissed: 117300 reported year-end actual: 117079
+2002 11 months; persons notified: 126613 persons dismissed: 90040 reported year-end actual: 84653
+2003 12 months; persons notified: 114374 persons dismissed: 72691 reported year-end actual: 66454
+2004 12 months; persons notified: 53846 persons dismissed: 39562 reported year-end actual: 36908
+2005 12 months; persons notified: 49618 persons dismissed: 32019 reported year-end actual: 27829
+2006 12 months; persons notified: 29258 persons dismissed: 22310 reported year-end actual: 18354
+2007 12 months; persons notified: 26226 persons dismissed: 15677 reported year-end actual: 14177
+2008 12 months; persons notified: 59677 persons dismissed: 29099 reported year-end actual: 26942
+{'first_period': '2001-01', 'last_period': '2008-12', 'geography': 'Polska', 'months': 94, 'missing_periods': ['2001-06', '2002-02']}

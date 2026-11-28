@@ -1,0 +1,30 @@
+name: Recover archived national layoffs
+on:
+  push:
+    branches: [data/pre2009-recovery]
+    paths:
+      - '.github/workflows/recover-pre2009.yml'
+      - '_portal/etatograf/history/import_legacy_structural.py'
+      - '_portal/etatograf/history/legacy-structural-sources.json'
+permissions:
+  contents: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install xlrd==2.0.2
+      - run: python _portal/etatograf/history/import_legacy_structural.py --cache-dir "$RUNNER_TEMP/legacy-months" --output eksport/zwolnienia-mrpips/przed-2009.csv
+      - run: |
+          cat eksport/zwolnienia-mrpips/przed-2009.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add eksport/zwolnienia-mrpips/przed-2009.csv eksport/zwolnienia-mrpips/przed-2009.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Export verified pre-2009 national monthly layoffs"
+            git push
+          fi

@@ -183,6 +183,11 @@ class LayoffArchive:
 
         prior_month = comparable(1)
         prior_year = comparable(12)
+        modified = max(
+            [info["modified"]]
+            + [self.periods[offset(period, -distance)]["modified"]
+               for distance, comparison in ((1, prior_month), (12, prior_year)) if comparison]
+        )
         headings = ("Wskaźnik", "Wartość", "Zmiana m/m", "Zmiana r/r")
 
         def metrics(fields):
@@ -195,8 +200,8 @@ class LayoffArchive:
                        metrics(("pending_firms", "pending_people", "unemployed")))
         context = table("Zgłoszenia wolnych miejsc w ciągu miesiąca", headings, metrics(("vacancies",)))
         dates = f"Publikacja {time_tag(info['published'])}."
-        if info["modified"] != info["published"]:
-            dates += f" Aktualizacja {time_tag(info['modified'])}."
+        if modified != info["published"]:
+            dates += f" Aktualizacja {time_tag(modified)}."
         articles = self.article_periods
         index = articles.index(period)
         neighbors = []
@@ -231,7 +236,7 @@ class LayoffArchive:
         heading = topic(period) + (" w Polsce" if period >= DEFINITION_BREAK else "")
         title = f"{heading} · {month_label(period)}"
         return dict(path=self.article_path(period), title=title, description=self.summary(period), section="firmy",
-                    published=info["published"], lastmod=info["modified"], body=body,
+                    published=info["published"], lastmod=modified, body=body,
                     sources=[("MRPiPS · sprawozdanie o rynku pracy i tablice powiatowe", info["source"])])
 
     def pages(self):

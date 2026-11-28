@@ -1,20 +1,18 @@
-2009: Context fields unavailable: vacancies
-2009: 2009: No data tables match the verified SPR1 layout
-2010: 2010: No data tables match the verified SPR1 layout
-2011: 2011: No data tables match the verified SPR1 layout
-2012: 2012: No data tables match the verified SPR1 layout
-2013: 2013: No data tables match the verified SPR1 layout
-2014: 2014: No data tables match the verified SPR1 layout
-2015: 2015: No data tables match the verified SPR1 layout
-2016: 2016: No data tables match the verified SPR1 layout
-2017: 2017: No data tables match the verified SPR1 layout
-2018: 2018: No data tables match the verified SPR1 layout
-2019: 2019: No data tables match the verified SPR1 layout
-2020: Context fields unavailable: unemployed, vacancies
-2020: 2020: No data tables match the verified SPR1 layout
-2021: 2021: No data tables match the verified SPR1 layout
-2022: 2022: No data tables match the verified SPR1 layout
-2023: 2023: No data tables match the verified SPR1 layout
-2024: 2024: No data tables match the verified SPR1 layout
+2009: 12 months, 396 areas per month
+2010: 12 months, 396 areas per month
+2011: 12 months, 396 areas per month
+2012: 12 months, 396 areas per month
+2013: 12 months, 397 areas per month
+2014: 12 months, 397 areas per month
+2015: 12 months, 397 areas per month
+2016: 12 months, 397 areas per month
+2017: 12 months, 397 areas per month
+2018: 12 months, 397 areas per month
+2019: 12 months, 397 areas per month
+2020: 12 months, 397 areas per month
+2021: 12 months, 397 areas per month
+2022: 12 months, 397 areas per month
+2023: 12 months, 397 areas per month
+2024: 12 months, 397 areas per month
 2025: 12 months, 397 areas per month
 2026: 10 months, 397 areas per month

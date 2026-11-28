@@ -1,0 +1,29 @@
+name: Verify ministry polling
+on:
+  push:
+    branches: ['data/mrpips-publication']
+    paths: ['.github/workflows/mrpips-probe.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: data/mrpips-publication
+      - name: Verify discovery, URL rollover and conditional selection
+        run: |
+          d=_portal/etatograf/history
+          mkdir -p /tmp/spr1check
+          cp "$d/layoff-sources.json" /tmp/spr1check/sources.json
+          python3 -c 'import json;from pathlib import Path;p=Path("/tmp/spr1check");(p/"index.json").write_text(json.dumps({"periods":{y+"-01":{} for y in json.loads((p/"sources.json").read_text())["years"]}}))'
+          python3 "$d/plan_layoff_import.py" --sources /tmp/spr1check/sources.json --state /tmp/spr1check/http.json --index /tmp/spr1check/index.json > /tmp/spr1check/check1.txt
+          python3 "$d/plan_layoff_import.py" --sources /tmp/spr1check/sources.json --state /tmp/spr1check/http.json --index /tmp/spr1check/index.json > /tmp/spr1check/check2.txt
+          (cat /tmp/spr1check/check1.txt; cat /tmp/spr1check/check2.txt; cat /tmp/spr1check/http.json) > "$d/probe-result.txt"
+          git config user.name Etatograf
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add "$d/probe-result.txt"
+          git commit -m 'Verify unchanged annual workbooks can be skipped'
+          git pull --rebase origin data/mrpips-publication
+          git push origin HEAD:data/mrpips-publication

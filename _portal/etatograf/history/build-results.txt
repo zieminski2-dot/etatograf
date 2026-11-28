@@ -1,12 +1,12 @@
-Generated 449 pages and assets.
+Generated 448 pages and assets.
 .....
 ----------------------------------------------------------------------
-Ran 5 tests in 0.539s
+Ran 5 tests in 0.683s
 
 OK
 ..
 ----------------------------------------------------------------------
-Ran 2 tests in 0.084s
+Ran 2 tests in 0.316s
 
 OK
 Verified series: 2009-01 2026-10 months: 214 rows: 84910 areas in latest month: 397 legacy months: 96

@@ -52,6 +52,10 @@ def fetch_archive(period, url, cache):
 HERE = Path(__file__).resolve().parent
 TITLE = re.compile(r"zgloszenia(?: zwolnien)? i zwolnienia")
 SECTORS = ("ogółem", "publiczny", "prywatny")
+MONTH_NAMES = (
+    "styczen", "luty", "marzec", "kwiecien", "maj", "czerwiec",
+    "lipiec", "sierpien", "wrzesien", "pazdziernik", "listopad", "grudzien",
+)
 FIELDS = (
     "okres", "TERYT", "obszar", "sektor",
     "zakłady zgłaszające zwolnienia w miesiącu",
@@ -95,7 +99,7 @@ def count(value):
     return int(value)
 
 
-def parse_table(rows):
+def parse_table(rows, period):
     headings = " ".join(row_text(row) for row in rows[:15])
     if "w okresie sprawozdawczym" not in headings or "w koncu okresu sprawozdawczego" not in headings:
         raise ValueError("Unexpected reporting-period headings")
@@ -103,7 +107,13 @@ def parse_table(rows):
     labels = ["zakladow", "osob"] * 4
     for row in rows:
         columns = [index for index, value in enumerate(row) if key(value) in labels]
-        if [key(row[index]) for index in columns] == labels:
+        actual_labels = [key(row[index]) for index in columns]
+        if actual_labels == labels:
+            break
+        # The June 2001 table omits the last header label, but preserves
+        # the last persons column to the right of its paired establishments.
+        if period == "2001-06" and actual_labels == labels[:-1] and columns[-1] + 1 < len(row):
+            columns.append(columns[-1] + 1)
             break
     else:
         raise ValueError("Expected four pairs of establishments and persons")
@@ -138,16 +148,24 @@ def load_period(period, url, cache):
     reasons = []
     for member, sheet, rows in tables:
         try:
-            parsed = parse_table(rows)
-            valid.append([
+            parsed = parse_table(rows, period)
+            valid.append((" ".join(row_text(row) for row in rows[:10]), [
                 [period, "0000", "Polska", sector, *values, url, member, sheet]
                 for sector, values in zip(SECTORS, parsed)
-            ])
+            ]))
         except (ValueError, IndexError) as error:
             reasons.append((str(error), [row_text(row) for row in rows if row_text(row)]))
-    if len(valid) != 1:
-        raise ValueError(f"found {len(valid)} valid tables of {len(tables)} candidates: {reasons}")
-    return valid[0]
+    year, month = period.split("-")
+    date_label = f"{MONTH_NAMES[int(month) - 1]} {year}"
+    dated = [records for heading, records in valid if date_label in heading]
+    if len(dated) == 1:
+        return dated[0]
+    if len(valid) == 1:
+        return valid[0][1]
+    if dated and all([row[4:12] for row in records] == [row[4:12] for row in dated[0]] for records in dated[1:]):
+        return dated[0]
+    matches = [(heading, records[0][4:12]) for heading, records in valid]
+    raise ValueError(f"found {len(valid)} valid tables of {len(tables)} candidates: {reasons}; matches: {matches}")
 
 
 def main():

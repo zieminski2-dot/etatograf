@@ -1,0 +1,81 @@
+name: Publikacja miesięcznych danych o zwolnieniach
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+    - cron: '33 4 1 * *'
+    - cron: '37 3 * * *'
+  workflow_dispatch:
+    inputs:
+      backfill:
+        type: boolean
+        default: false
+        description: Sprawdź wszystkie roczniki
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/miesieczne-zwolnienia.yml'
+      - '_portal/etatograf/history/import_layoffs.py'
+      - '_portal/etatograf/history/spr1_*.py'
+      - '_portal/etatograf/history/plan_layoff_import.py'
+      - '_portal/etatograf/history/verify_layoff_deployment.py'
+      - '_portal/etatograf/history/layoff-sources.json'
+      - '_portal/etatograf/features/monthly_layoffs.py'
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: monthly-spr1
+  cancel-in-progress: false
+jobs:
+  monthly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      ETATOGRAF_PUBLIC: .
+      ARCHIVE: eksport/zwolnienia-mrpips
+      TOOLS_DIR: _portal/etatograf/history
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Check for new releases and corrections
+        id: plan
+        env:
+          FULL: ${{ inputs.backfill }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          flags=()
+          if [[ "$FULL" == "true" || "$SCHEDULE" == "33 4 1 * *" ]]; then flags+=(--all); elif [[ "$SCHEDULE" == "37 3 * * *" ]]; then flags+=(--recent); fi
+          years=$(python3 "$TOOLS_DIR/plan_layoff_import.py" --sources "$TOOLS_DIR/layoff-sources.json" --state "$TOOLS_DIR/layoff-http.json" --index "$ARCHIVE/index.json" "${flags[@]}")
+          echo "years=$years" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.plan.outputs.years != ''
+        with:
+          python-version: '3.12'
+      - name: Import the changed workbooks
+        if: steps.plan.outputs.years != ''
+        env:
+          YEARS: ${{ steps.plan.outputs.years }}
+        run: |
+          python3 -m pip install --disable-pip-version-check xlrd==2.0.2 pdfplumber==0.11.7
+          read -ra years <<< "$YEARS"
+          python3 "$TOOLS_DIR/import_layoffs.py" --sources "$TOOLS_DIR/layoff-sources.json" --cache "$RUNNER_TEMP/spr1" --output "$ARCHIVE" --years "${years[@]}"
+      - name: Build reports, feeds and sitemap
+        if: steps.plan.outputs.years != '' || github.event_name != 'schedule'
+        run: |
+          python3 _portal/build_portal.py --public .
+          python3 _portal/tests/test_portal.py
+          python3 _portal/tests/test_monthly_publication.py
+      - name: Commit the validated result
+        run: |
+          git add -A
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'Etatograf'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update official monthly reports, archive, feeds and sitemap'
+          git push origin HEAD:refs/heads/main
+      - name: Publish and verify the latest report on etatograf.pl
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 "$TOOLS_DIR/verify_layoff_deployment.py" "$ARCHIVE/index.json"

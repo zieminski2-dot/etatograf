@@ -2,9 +2,8 @@
   "first_period": "2001-01",
   "last_period": "2008-12",
   "geography": "Polska",
-  "months": 94,
+  "months": 95,
   "missing_periods": [
-    "2001-06",
-    "2002-02"
+    "2001-06"
   ]
 }

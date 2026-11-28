@@ -3,6 +3,7 @@ on:
   schedule:
     - cron: '17,47 * * * *'
     - cron: '33 4 1 * *'
+    - cron: '37 3 * * *'
   workflow_dispatch:
     inputs:
       backfill:
@@ -45,7 +46,7 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
         run: |
           flags=()
-          if [[ "$FULL" == "true" || "$SCHEDULE" == "33 4 1 * *" ]]; then flags+=(--all); fi
+          if [[ "$FULL" == "true" || "$SCHEDULE" == "33 4 1 * *" ]]; then flags+=(--all); elif [[ "$SCHEDULE" == "37 3 * * *" ]]; then flags+=(--recent); fi
           years=$(python3 "$TOOLS_DIR/plan_layoff_import.py" --sources "$TOOLS_DIR/layoff-sources.json" --state "$TOOLS_DIR/layoff-http.json" --index "$ARCHIVE/index.json" "${flags[@]}")
           echo "years=$years" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5

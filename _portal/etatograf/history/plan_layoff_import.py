@@ -1,11 +1,12 @@
 """Identify newly published workbooks and revisions in the ministry's SPR1 catalogue."""
 import argparse
+from hashlib import sha256
 from datetime import datetime
 from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, parse_qs
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -51,14 +52,24 @@ def catalogue():
 
 
 def fingerprint(url):
-    try:
-        with urlopen(Request(url, method="HEAD", headers=HEADERS), timeout=35) as response:
-            headers = response.headers
-            if headers.get("ETag") or headers.get("Last-Modified"):
-                return [url, headers.get("ETag"), headers.get("Last-Modified"), headers.get("Content-Length")]
-    except OSError:
-        pass
-    return None
+    # The portal exposes file revision timestamps on legacy Liferay links.
+    revision = parse_qs(urlsplit(url).query).get("t", [None])[0]
+    if revision and revision.isdigit():
+        return ["portal-revision", url, revision]
+    with urlopen(Request(url, headers={**HEADERS, "Range": "bytes=-65557"}), timeout=65) as response:
+        if response.status == 206:
+            directory = response.read(65558)
+            if len(directory) <= 65557 and bytes((80, 75, 5, 6)) in directory:
+                return ["zip-directory", url, sha256(directory).hexdigest(), response.headers.get("Content-Range")]
+            raise ValueError("Invalid ZIP range returned by ministry")
+        etag, modified = response.headers.get("ETag"), response.headers.get("Last-Modified")
+        if etag or modified:
+            return ["http", url, etag, modified, response.headers.get("Content-Length")]
+        # Servers without validators or range support still get a content-based check.
+        digest = sha256()
+        for chunk in iter(lambda: response.read(1 << 20), b""):
+            digest.update(chunk)
+        return ["sha256", url, digest.hexdigest()]
 
 
 def load(path):
@@ -75,6 +86,7 @@ def main():
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--index", type=Path, required=True)
     parser.add_argument("--all", action="store_true")
+    parser.add_argument("--recent", action="store_true", help="Re-read recent workbooks even when HTTP validators match")
     args = parser.parse_args()
     active_year = datetime.now(ZoneInfo("Europe/Warsaw")).year
     sources = load(args.sources)
@@ -90,7 +102,7 @@ def main():
         missing = year not in published
         if args.all or missing or int(year) >= active_year - 1:
             stamp = fingerprint(url)
-            if args.all or missing or not stamp or state.get(year) != stamp:
+            if args.all or args.recent or missing or not stamp or state.get(year) != stamp:
                 selected.append(year)
                 state[year] = stamp
     save(args.state, state)

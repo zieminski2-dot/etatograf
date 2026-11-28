@@ -1,4 +1,4 @@
-name: Verify ministry polling
+name: Verify ministry file revision tracking
 on:
   push:
     branches: ['data/mrpips-publication']

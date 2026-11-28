@@ -154,7 +154,10 @@ def load_period(period, url, cache):
                 for sector, values in zip(SECTORS, parsed)
             ]))
         except (ValueError, IndexError) as error:
-            reasons.append((str(error), [row_text(row) for row in rows if row_text(row)]))
+            details = [row_text(row) for row in rows if row_text(row)]
+            if period == "2001-06":
+                details = [[(index, cell) for index, cell in enumerate(row) if cell != ""] for row in rows]
+            reasons.append((str(error), details))
     year, month = period.split("-")
     date_label = f"{MONTH_NAMES[int(month) - 1]} {year}"
     dated = [records for heading, records in valid if date_label in heading]

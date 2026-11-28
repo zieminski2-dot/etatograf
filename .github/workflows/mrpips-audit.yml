@@ -1,0 +1,25 @@
+name: Verify historical ministry archives
+on:
+  push:
+    branches: ['data/mrpips-publication']
+    paths: ['.github/workflows/mrpips-audit.yml']
+permissions:
+  contents: write
+jobs:
+  read-archives:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pypdf xlrd beautifulsoup4
+      - run: python _portal/etatograf/history/audit_spr1.py
+      - uses: actions/cache/save@v4
+        with:
+          path: /tmp/spr1
+          key: ministry-spr1-backfill-202611-v1
+      - run: |
+          git config user.name 'Etatograf'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add _portal/etatograf/history/archive-audit.json
+          git commit -m 'Verify physical formats of official annual SPR1 archives'
+          git pull --rebase origin data/mrpips-publication
+          git push origin HEAD:data/mrpips-publication

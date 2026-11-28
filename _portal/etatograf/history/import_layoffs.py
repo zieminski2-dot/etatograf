@@ -45,7 +45,7 @@ LABELS = [
     "wolne miejsca pracy i miejsca aktywizacji zawodowej zgłoszone w miesiącu",
 ]
 REGIONS = {f"{number:02}00" for number in range(2, 33, 2)}
-FORMAT_REVISION = 4
+FORMAT_REVISION = 7
 
 
 def normalize(value):
@@ -65,14 +65,14 @@ def header_key(value):
 
 
 GEO_HEADERS = (
-    {"kodt", "kodteryt", "teryt"},
+    {"kodt", "kodteryt", "teryt", "wgm"},
     {"krajnazwawojewodztwanazwapowiatu", "nazwa", "nazwajednostki"},
     {"mc", "miesiac", "mies"},
     {"rok"},
 )
 
 
-def statutory_columns(layoff_section=4):
+def statutory_columns(layoff_section=4, offer_section=3):
     # SPR1-2026 Opis, §4 and MRPiPS-01 form, tables 1.1, 3 and 4.
     # D4 columns 1–4 are monthly and 5–8 are end-of-month. Both have
     # public/private pairs. D4 row 3 (zwolnienia monitorowane) is excluded.
@@ -84,7 +84,7 @@ def statutory_columns(layoff_section=4):
         ("D4W001R05", "D4W001R07"),
         ("D4W001R06", "D4W001R08"),
         ("D1W001R05",),
-        ("D3W001R01",),
+        (f"D{offer_section}W001R01",),
     )
     return tuple(tuple(f"D{layoff_section}{cell[2:]}" for cell in pair) for pair in columns[:6]) + columns[6:]
 
@@ -92,9 +92,14 @@ def statutory_columns(layoff_section=4):
 # Only entries checked against the corresponding official forms belong here.
 # In 2009 the labels are "z przyczyn dotyczących zakładu pracy" in section 3.
 # In 2010–2026 the layouts use "grupowe" in section 4.
-SCHEMAS = {str(year): (*statutory_columns()[:6], (), ()) for year in range(2010, 2025)}
-SCHEMAS.update({"2009": (*statutory_columns(3)[:6], (), ()),
-                "2025": statutory_columns(), "2026": statutory_columns()})
+SCHEMAS = {str(year): statutory_columns() for year in range(2010, 2027)}
+SCHEMAS["2009"] = statutory_columns(3, 2)
+REGION_NAMES = dict(zip(sorted(REGIONS), (
+    "dolnośląskie", "kujawsko-pomorskie", "lubelskie", "lubuskie", "łódzkie", "małopolskie",
+    "mazowieckie", "opolskie", "podkarpackie", "podlaskie", "pomorskie", "śląskie",
+    "świętokrzyskie", "warmińsko-mazurskie", "wielkopolskie", "zachodniopomorskie",
+)))
+AREA_NAMES = {"0000": "Polska", **REGION_NAMES}
 
 
 def read_json(path, default=None):
@@ -189,7 +194,7 @@ def workbook_tables(blob, suffix, schema):
         if mapping is None:
             return None
         geo, columns = mapping
-        return {*geo, *(col for group in columns for col in group)}
+        return {col for col in geo if col is not None} | {col for group in columns for col in group}
 
     if suffix == ".csv":
         yield from csv_tables(blob)
@@ -226,7 +231,7 @@ def optional_count(value):
 def column_mapping(row, schema):
     keys = [header_key(value) for value in row]
     geo = [[index for index, value in enumerate(keys) if value in matches] for matches in GEO_HEADERS]
-    if not all(len(positions) == 1 for positions in geo):
+    if not all(len(geo[i]) == 1 for i in (0, 2, 3)) or len(geo[1]) > 1:
         return None
     positions = {}
     for names in schema:
@@ -235,10 +240,40 @@ def column_mapping(row, schema):
             if keys.count(key) != 1:
                 raise ValueError(f"Missing or duplicated SPR1 header {name}")
             positions[name] = keys.index(key)
-    return tuple(found[0] for found in geo), [[positions[name] for name in names] for names in schema]
+    return tuple(found[0] if found else None for found in geo), [[positions[name] for name in names] for names in schema]
 
 
-def parse_table(rows, schema, year, months):
+def area_names(container):
+    names = dict(AREA_NAMES)
+    for member in container.namelist():
+        path = PurePosixPath(member)
+        if not path.name.casefold().startswith("kodt") or path.suffix.lower() != ".xlsx":
+            continue
+        for _, rows in read_xlsx(container.read(member), lambda row: None):
+            header = [header_key(cell) for cell in next(rows, ())]
+            if not {"kodt", "nazwa", "nazwadod"} <= set(header):
+                raise ValueError(f"{member}: Unexpected TERYT lookup headers")
+            code_col, name_col, qualifier_col = [header.index(key) for key in ("kodt", "nazwa", "nazwadod")]
+            for row in rows:
+                if len(row) <= max(code_col, name_col) or row[code_col] in ("", None):
+                    continue
+                code = f"{numeric(row[code_col]):04d}"
+                if code in AREA_NAMES:
+                    continue
+                name = row[name_col]
+                if not isinstance(name, str) or not name.strip():
+                    raise ValueError(f"{member}: Missing name for TERYT {code}")
+                name = name.strip()
+                qualifier = row[qualifier_col] if qualifier_col < len(row) else None
+                if normalize(qualifier).startswith("miasto") and not name.lower().startswith("m. "):
+                    name = f"m. {name}"
+                if code in names and names[code] != name:
+                    raise ValueError(f"{member}: Conflicting names for TERYT {code}")
+                names[code] = name
+    return names
+
+
+def parse_table(rows, schema, year, months, names):
     for _, row in zip(range(20), rows):
         mapping = column_mapping(row, schema)
         if mapping:
@@ -252,13 +287,13 @@ def parse_table(rows, schema, year, months):
             value_at = row.get
             cells = row.values()
         else:
-            value_at = lambda column: row[column] if column < len(row) else None
+            value_at = lambda column: row[column] if column is not None and column < len(row) else None
             cells = row
         if not any(value is not None and value != "" for value in cells):
             continue
         try:
             code = f"{numeric(value_at(code_col)):04d}"
-            name = value_at(name_col)
+            name = value_at(name_col) or names.get(code)
             month = numeric(value_at(month_col))
             if not 1 <= month <= 12 or numeric(value_at(year_col)) != int(year):
                 raise ValueError(f"Unexpected report period {(value_at(year_col), month)}")
@@ -287,25 +322,44 @@ def parse_archive(archive, year):
         unavailable = [field for field, names in zip(FIELDS, schema) if not names]
         if unavailable:
             print(f"{year}: Context fields unavailable: {', '.join(unavailable)}", file=sys.stderr)
+        names = area_names(container)
         for member in container.namelist():
             path = PurePosixPath(member)
             suffix = path.suffix.lower()
-            if suffix not in {".xlsx", ".xls", ".csv"} or path.name.startswith(("~$", "._")):
+            if suffix not in {".xlsx", ".xls", ".csv"} or path.name.casefold().startswith(("~$", "._", "kodt")):
                 continue
             for title, rows in workbook_tables(container.read(member), suffix, schema):
                 try:
-                    parse_table(rows, schema, year, months)
+                    parse_table(rows, schema, year, months, names)
                 except ValueError as error:
                     raise ValueError(f"{member} / {title}: {error}") from error
     if not months:
         raise ValueError(f"{year}: No data tables match the verified SPR1 layout")
-    reference = set(next(iter(months.values())))
+    aggregated = {}
     for period, areas in months.items():
-        if set(areas) != reference or not (REGIONS | {"0000"}) <= areas.keys() or len(areas) < 390:
-            raise ValueError(f"{period}: Incomplete geographic coverage ({len(areas)} areas)")
+        counties_by_region = defaultdict(list)
+        for code, row in areas.items():
+            if code not in AREA_NAMES:
+                counties_by_region[code[:2] + "00"].append(row)
+        counties = [row for rows in counties_by_region.values() for row in rows]
+        if set(counties_by_region) != REGIONS or len(counties) < 375:
+            raise ValueError(f"{period}: Incomplete geographic coverage ({len(counties)} counties)")
+        if "0000" not in areas:
+            areas["0000"] = sum_counties("Polska", counties)
+            aggregated[period] = "county_sum"
+        missing_regions = REGIONS - areas.keys()
+        for code in missing_regions:
+            areas[code] = sum_counties(REGION_NAMES[code], counties_by_region[code])
+        if missing_regions and period not in aggregated:
+            aggregated[period] = "county_sum_regions"
         if any(value is None for value in areas["0000"][1:7]):
             raise ValueError(f"{period}: Missing national figures for group layoffs")
-    return dict(months)
+    return dict(months), aggregated
+
+
+def sum_counties(name, rows):
+    columns = list(zip(*rows))[1:]
+    return [name, *(sum(column) if None not in column else None for column in columns)]
 
 
 def import_year(year, source, cache, offline):
@@ -317,13 +371,13 @@ def import_year(year, source, cache, offline):
     parsed_path = cache / f"{year}.parsed.json"
     parsed = read_json(parsed_path, {})
     if parsed.get("sha256") == digest.hexdigest() and parsed.get("revision") == FORMAT_REVISION:
-        return parsed["data"]
-    data = parse_archive(archive, year)
-    save_json(parsed_path, {"sha256": digest.hexdigest(), "revision": FORMAT_REVISION, "data": data})
-    return data
+        return parsed["data"], parsed["aggregated"]
+    data, aggregated = parse_archive(archive, year)
+    save_json(parsed_path, {"sha256": digest.hexdigest(), "revision": FORMAT_REVISION, "data": data, "aggregated": aggregated})
+    return data, aggregated
 
 
-def update_periods(data, shard, periods, source, publication_date):
+def update_periods(data, shard, periods, source, publication_date, aggregated):
     missing_months = sorted(shard.keys() - data.keys())
     if missing_months:
         print(f"{source}: Keeping periods absent from refresh: {', '.join(missing_months)}", file=sys.stderr)
@@ -332,14 +386,22 @@ def update_periods(data, shard, periods, source, publication_date):
         if previous and not previous.keys() <= regions.keys():
             raise ValueError(f"{month}: Refresh omits areas already published")
         metadata = periods.get(month)
-        if regions == previous and metadata and metadata["source"] == source:
+        for code, record in previous.items():
+            if any(old is not None and new is None for old, new in zip(record, regions[code])):
+                raise ValueError(f"{month}: Refresh omits values already published for TERYT {code}")
+        aggregation = aggregated.get(month)
+        unchanged = regions == previous and metadata and metadata.get("aggregation") == aggregation
+        if unchanged and metadata["source"] == source:
             continue
         periods[month] = {
             "published": metadata["published"] if metadata else publication_date,
-            "modified": max(metadata["modified"], publication_date) if metadata else publication_date,
+            "modified": (metadata["modified"] if unchanged else max(metadata["modified"], publication_date))
+                        if metadata else publication_date,
             "source": source,
             "article": metadata.get("article", True) if metadata else True,
         }
+        if aggregation:
+            periods[month]["aggregation"] = aggregation
         shard[month] = regions
 
 
@@ -385,10 +447,10 @@ def main():
     errors = []
     for year in years:
         try:
-            data = import_year(year, sources[year], args.cache, args.offline)
+            data, aggregated = import_year(year, sources[year], args.cache, args.offline)
             shard = shards.get(year, {}).copy()
             revised = periods.copy()
-            update_periods(data, shard, revised, sources[year], publication_date)
+            update_periods(data, shard, revised, sources[year], publication_date, aggregated)
             shards[year] = shard
             periods = revised
             print(f"{year}: {len(data)} months, {len(next(iter(data.values())))} areas per month")

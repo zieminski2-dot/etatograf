@@ -35,17 +35,18 @@ FIELDS = [
 ]
 LABELS = [
     "okres", "TERYT", "obszar",
-    "zakłady zgłaszające zwolnienia grupowe w miesiącu",
-    "osoby objęte zgłoszeniami zwolnień grupowych w miesiącu",
-    "zakłady dokonujące zwolnień grupowych w miesiącu",
-    "osoby zwolnione grupowo w miesiącu",
-    "zakłady zgłaszające zwolnienia grupowe według stanu na koniec miesiąca",
-    "osoby objęte zgłoszeniami zwolnień grupowych według stanu na koniec miesiąca",
+    "zakłady zgłaszające zwolnienia w miesiącu",
+    "osoby objęte zgłoszeniami zwolnień w miesiącu",
+    "zakłady dokonujące zwolnień w miesiącu",
+    "osoby zwolnione w miesiącu",
+    "zakłady zgłaszające zwolnienia według stanu na koniec miesiąca",
+    "osoby objęte zgłoszeniami zwolnień według stanu na koniec miesiąca",
     "bezrobotni zarejestrowani na koniec miesiąca",
     "wolne miejsca pracy i miejsca aktywizacji zawodowej zgłoszone w miesiącu",
+    "zakres sprawozdania", "sposób wyliczenia", "źródło",
 ]
 REGIONS = {f"{number:02}00" for number in range(2, 33, 2)}
-FORMAT_REVISION = 7
+FORMAT_REVISION = 8
 
 
 def normalize(value):
@@ -344,14 +345,14 @@ def parse_archive(archive, year):
         counties = [row for rows in counties_by_region.values() for row in rows]
         if set(counties_by_region) != REGIONS or len(counties) < 375:
             raise ValueError(f"{period}: Incomplete geographic coverage ({len(counties)} counties)")
-        if "0000" not in areas:
+        missing_country = "0000" not in areas
+        if missing_country:
             areas["0000"] = sum_counties("Polska", counties)
-            aggregated[period] = "county_sum"
         missing_regions = REGIONS - areas.keys()
         for code in missing_regions:
             areas[code] = sum_counties(REGION_NAMES[code], counties_by_region[code])
-        if missing_regions and period not in aggregated:
-            aggregated[period] = "county_sum_regions"
+        if missing_country or missing_regions:
+            aggregated[period] = sorted(missing_regions | ({"0000"} if missing_country else set()))
         if any(value is None for value in areas["0000"][1:7]):
             raise ValueError(f"{period}: Missing national figures for group layoffs")
     return dict(months), aggregated
@@ -389,9 +390,12 @@ def update_periods(data, shard, periods, source, publication_date, aggregated):
         for code, record in previous.items():
             if any(old is not None and new is None for old, new in zip(record, regions[code])):
                 raise ValueError(f"{month}: Refresh omits values already published for TERYT {code}")
-        aggregation = aggregated.get(month)
+        summed_areas = aggregated.get(month, [])
+        aggregation = ("county_sum" if "0000" in summed_areas
+                       else "county_sum_regions" if summed_areas else None)
         unchanged = regions == previous and metadata and metadata.get("aggregation") == aggregation
-        if unchanged and metadata["source"] == source:
+        same_summed_areas = metadata and metadata.get("summed_areas", []) == summed_areas
+        if unchanged and same_summed_areas and metadata["source"] == source:
             continue
         periods[month] = {
             "published": metadata["published"] if metadata else publication_date,
@@ -402,6 +406,7 @@ def update_periods(data, shard, periods, source, publication_date, aggregated):
         }
         if aggregation:
             periods[month]["aggregation"] = aggregation
+            periods[month]["summed_areas"] = summed_areas
         shard[month] = regions
 
 
@@ -411,7 +416,18 @@ def store_export(output, index, shards):
     writer.writerow(LABELS)
     for period in sorted(index["periods"]):
         for code, record in sorted(shards[period[:4]][period].items()):
-            writer.writerow((period, code, *record))
+            metadata = index["periods"][period]
+            scope = ("zwolnienia z przyczyn dotyczących zakładu pracy"
+                     if period.startswith("2009-") else "zwolnienia grupowe")
+            if "summed_areas" in metadata:
+                scope_sum = code in metadata["summed_areas"]
+            else:
+                # Compatibility with exports written without geographic provenance.
+                aggregation = metadata.get("aggregation")
+                scope_sum = ((code in REGIONS and aggregation in {"county_sum", "county_sum_regions"})
+                             or (code == "0000" and aggregation == "county_sum"))
+            calculation = "suma danych powiatowych" if scope_sum else "dane ze sprawozdania"
+            writer.writerow((period, code, *record, scope, calculation, metadata["source"]))
     for year, shard in sorted(shards.items()):
         save_json(output / f"{year}.json", shard)
     atomic_write(output / "historia.csv", buffer.getvalue().encode("utf-8-sig"))

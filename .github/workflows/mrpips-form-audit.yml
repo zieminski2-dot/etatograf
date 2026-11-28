@@ -1,0 +1,26 @@
+name: Check historic form layouts
+on:
+  push:
+    branches: ['data/mrpips-publication']
+    paths: ['.github/workflows/mrpips-form-audit.yml']
+permissions:
+  contents: write
+jobs:
+  layouts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/spr1
+          key: ministry-spr1-backfill-202611-v1
+          fail-on-cache-miss: true
+      - run: pip install pdfplumber
+      - run: python _portal/etatograf/history/form_scan.py
+      - run: |
+          git config user.name 'Etatograf'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add _portal/etatograf/history/archive-schema-audit.json
+          git commit -m 'Verify column definitions against archived statistical forms'
+          git pull --rebase origin data/mrpips-publication
+          git push origin HEAD:data/mrpips-publication

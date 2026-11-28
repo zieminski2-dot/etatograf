@@ -105,15 +105,16 @@ def parse_table(rows, period):
         raise ValueError("Unexpected reporting-period headings")
 
     labels = ["zakladow", "osob"] * 4
+    last_column_missing = False
     for row in rows:
         columns = [index for index, value in enumerate(row) if key(value) in labels]
         actual_labels = [key(row[index]) for index in columns]
         if actual_labels == labels:
             break
-        # The June 2001 table omits the last header label, but preserves
-        # the last persons column to the right of its paired establishments.
-        if period == "2001-06" and actual_labels == labels[:-1] and columns[-1] + 1 < len(row):
-            columns.append(columns[-1] + 1)
+        # The archived June 2001 worksheet ends after column 7 (private-
+        # sector establishments). Both end-period persons cells are absent.
+        if period == "2001-06" and actual_labels == labels[:-1] and columns[-1] == len(row) - 1:
+            last_column_missing = True
             break
     else:
         raise ValueError("Expected four pairs of establishments and persons")
@@ -127,7 +128,8 @@ def parse_table(rows, period):
             if re.match(pattern, row_text(row[:columns[0]])):
                 for candidate in rows[index:index + 3]:
                     if any(candidate[column] != "" for column in columns):
-                        return [count(candidate[column]) for column in columns]
+                        counts = [count(candidate[column]) for column in columns]
+                        return counts + [None] if last_column_missing else counts
         raise ValueError(f"Missing source row {pattern}")
 
     notices = values(r"^zgloszenia zwolnien")
@@ -136,7 +138,8 @@ def parse_table(rows, period):
         notices[i:i + 2] + actual[i:i + 2] + notices[i + 4:i + 6] + actual[i + 4:i + 6]
         for i in (0, 2)
     ]
-    return [list(map(sum, zip(*sectors))), *sectors]
+    total = [None if None in pair else sum(pair) for pair in zip(*sectors)]
+    return [total, *sectors]
 
 
 def load_period(period, url, cache):
@@ -154,10 +157,7 @@ def load_period(period, url, cache):
                 for sector, values in zip(SECTORS, parsed)
             ]))
         except (ValueError, IndexError) as error:
-            details = [row_text(row) for row in rows if row_text(row)]
-            if period == "2001-06":
-                details = [[(index, cell) for index, cell in enumerate(row) if cell != ""] for row in rows]
-            reasons.append((str(error), details))
+            reasons.append((str(error), [row_text(row) for row in rows if row_text(row)]))
     year, month = period.split("-")
     date_label = f"{MONTH_NAMES[int(month) - 1]} {year}"
     dated = [records for heading, records in valid if date_label in heading]
@@ -189,6 +189,7 @@ def main():
 
     covered = []
     missing = []
+    partial = []
     buffer = StringIO(newline="")
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow(FIELDS)
@@ -199,6 +200,8 @@ def main():
                 print(f"{period}: {result}", file=sys.stderr)
             else:
                 covered.append(period)
+                if any(value is None for row in result for value in row[4:12]):
+                    partial.append(period)
                 writer.writerows(result)
     if not covered:
         raise SystemExit("No months imported")
@@ -209,6 +212,7 @@ def main():
         "geography": "Polska",
         "months": len(covered),
         "missing_periods": missing,
+        "partial_periods": partial,
     }
     atomic_write(args.output, buffer.getvalue().encode())
     atomic_write(args.output.with_suffix(".json"), (json.dumps(metadata, ensure_ascii=False, indent=2) + "\n").encode())

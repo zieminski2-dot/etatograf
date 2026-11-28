@@ -18,6 +18,14 @@ def main():
     article = f"zwolnienia/miesieczne/{latest}/"
     rev = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     paths = [path.as_posix(), "sitemap.xml", article + "index.html", "index.html"]
+    changed = os.environ.get("PUBLISH_CHANGED") == "true"
+    if changed:
+        tracked = subprocess.check_output(
+            ["git", "diff", "--name-only", "--diff-filter=AM", rev + "^", rev, "--",
+             "index.html", "zwolnienia", "eksport/zwolnienia-mrpips", "rss", "rss.xml", "sitemap.xml"],
+            text=True,
+        ).splitlines()
+        paths = list(dict.fromkeys([*paths, *tracked]))
     expected = {p: sha256(Path(p).read_bytes()).digest() for p in paths}
 
     def matches():
@@ -32,7 +40,7 @@ def main():
         except OSError:
             return False
 
-    if not matches():
+    if changed or not matches():
         subprocess.run(["gh", "api", "--method", "POST", f"repos/{os.environ['GITHUB_REPOSITORY']}/pages/builds"], check=False)
         for _ in range(36):
             time.sleep(15)

@@ -68,9 +68,13 @@ jobs:
           python3 _portal/tests/test_portal.py
           python3 _portal/tests/test_monthly_publication.py
       - name: Commit the validated result
+        id: commit
         run: |
           git add -A
           if git diff --cached --quiet; then exit 0; fi
+          if ! git diff --cached --quiet -- index.html zwolnienia eksport/zwolnienia-mrpips rss rss.xml sitemap.xml; then
+            echo 'public_changed=true' >> "$GITHUB_OUTPUT"
+          fi
           git config user.name 'Etatograf'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           git commit -m 'Update official monthly reports, archive, feeds and sitemap'
@@ -78,4 +82,5 @@ jobs:
       - name: Publish and verify the latest report on etatograf.pl
         env:
           GH_TOKEN: ${{ github.token }}
+          PUBLISH_CHANGED: ${{ steps.commit.outputs.public_changed }}
         run: python3 "$TOOLS_DIR/verify_layoff_deployment.py" "$ARCHIVE/index.json"

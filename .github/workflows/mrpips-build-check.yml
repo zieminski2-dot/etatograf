@@ -1,0 +1,73 @@
+name: Verify monthly publication before release
+on:
+  push:
+    branches: ['data/mrpips-publication']
+    paths:
+      - '.github/workflows/mrpips-build-check.yml'
+      - '_portal/etatograf/features/monthly_layoffs.py'
+permissions:
+  contents: write
+concurrency:
+  group: render-stage-spr1
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ETATOGRAF_PUBLIC: .
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: data/mrpips-publication
+      - name: Build reports, validate all pages and archive
+        run: |
+          set -o pipefail
+          ( python3 _portal/build_portal.py --public . && python3 _portal/tests/test_portal.py && python3 _portal/tests/test_monthly_publication.py ) 2>&1 | tee _portal/etatograf/history/build-results.txt
+      - name: Verify repeatable builds
+        run: |
+          sha256sum index.html sitemap.xml rss.xml > "$RUNNER_TEMP/before.sha"
+          python3 _portal/build_portal.py --public .
+          sha256sum -c "$RUNNER_TEMP/before.sha"
+      - name: Check the interactive county archive and monthly page
+        run: |
+          python3 -m http.server 8094 --bind 127.0.0.1 >/tmp/etatograf-preview.log 2>&1 &
+          for attempt in {1..10}; do curl -fs http://127.0.0.1:8094/robots.txt >/dev/null && break || sleep 1; done
+          for width in 390 1280; do
+            google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage --virtual-time-budget=12000 --window-size=$width,900 --dump-dom "http://127.0.0.1:8094/zwolnienia/miesieczne/?powiat=1061" >/tmp/etatograf-$width.html
+            test -s /tmp/etatograf-$width.html
+            python -c 'from pathlib import Path; import sys; html=Path(sys.argv[1]).read_text(); assert "Łódź · TERYT 1061</h3>" in html and "monthly-chart-title" in html and "2026-10" in html' "/tmp/etatograf-$width.html"
+          done
+      - name: Count verified periods and territorial observations
+        run: |
+          python3 - <<'PY' | tee -a _portal/etatograf/history/build-results.txt
+          import json
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          folder = Path('eksport/zwolnienia-mrpips')
+          doc = json.loads((folder/'index.json').read_bytes())
+          periods = doc['periods']
+          historic = json.loads((folder/'przed-2009.json').read_bytes())
+          expected = {f'{y}-{m:02}' for y in range(2009, 2027) for m in range(1, 13) if (y, m) <= (2026, 10)}
+          assert expected <= periods.keys(), sorted(expected - periods.keys())
+          years = sorted({k[:4] for k in periods})
+          shards = {y: json.loads((folder/(y+'.json')).read_bytes()) for y in years}
+          count = sum(len(rows) for year in shards.values() for rows in year.values())
+          areas = shards['2026']['2026-10']
+          bench = dict(zip(doc['fields'], shards['2009']['2009-07']['2475'][1:]))
+          assert (bench['actual_people'], bench['pending_people'], bench['unemployed'], bench['vacancies']) == (60, 26, 9413, 559), bench
+          print('Verified series:', min(periods), max(periods), 'months:',len(periods), 'rows:',count,'areas in latest month:',len(areas),'legacy months:',historic['months'])
+          print('Poland 2026-10:',dict(zip(doc['fields'], areas['0000'][1:])))
+          print('Total sitemap URLs:',len(ET.parse('sitemap.xml').getroot()))
+          PY
+      - name: Save the verified release candidate
+        if: always()
+        run: |
+          git config user.name 'Etatograf'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m 'Render the archive, monthly articles, feeds and sitemap'
+          git pull --rebase origin data/mrpips-publication
+          git push origin HEAD:data/mrpips-publication

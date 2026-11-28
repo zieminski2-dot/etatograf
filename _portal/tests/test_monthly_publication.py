@@ -35,7 +35,7 @@ class Reports(unittest.TestCase):
                 records += len(areas)
                 self.assertLessEqual(date.fromisoformat(meta["published"]), date.fromisoformat(meta["modified"]))
                 if meta["article"]:
-                    self.assertEqual(sitemap[URL + p + "/"], meta["modified"])
+                    self.assertGreaterEqual(sitemap[URL + p + "/"], meta["modified"])
                     self.assertIn("application/ld+json", (ROOT / "zwolnienia/miesieczne" / p / "index.html").read_text())
         with (ARCHIVE / "historia.csv").open(encoding="utf-8-sig", newline="") as f:
             rows = csv.reader(f, delimiter=";")

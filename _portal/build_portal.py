@@ -3,13 +3,14 @@ import argparse
 import json
 import os
 import re
+from email.utils import parsedate_to_datetime
 from html import escape
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
-from etatograf.features import distribution, events, evidence, jobs, pay, places, wage_history
+from etatograf.features import distribution, events, evidence, jobs, monthly_layoffs, pay, places, wage_history
 from etatograf.source_data import load
 
 ROOT = Path(__file__).resolve().parent
@@ -127,7 +128,37 @@ def connect_company_pages(records):
                 row["body"] += '<section><h2>Więcej o firmie</h2><ul class="link-list">' + links + '</ul></section>'
 
 
-def page_shell(record, footer, consent, header):
+def monthly_feed_link():
+    return (f'<link rel="alternate" type="application/rss+xml" title="{monthly_layoffs.RSS_TITLE}"'
+            f' href="{monthly_layoffs.RSS}">')
+
+
+def replace_home_fragment(home, name, value):
+    start = f"<!-- {name}:start -->"
+    end = f"<!-- {name}:end -->"
+    return re.sub(re.escape(start) + r".*?" + re.escape(end), lambda _: start + value + end, home, count=1, flags=re.S)
+
+
+def main_feed_with_latest_report(main_feed, monthly_feed):
+    latest = ET.fromstring(monthly_feed).find("channel/item")
+    if latest is None:
+        return main_feed
+    root = ET.fromstring(main_feed)
+    channel = root.find("channel")
+    original = channel.findall("item")
+    for item in original:
+        channel.remove(item)
+    items = sorted([*original, latest],
+                   key=lambda item: (parsedate_to_datetime(item.findtext("pubDate")), item is latest), reverse=True)
+    build_date = channel.find("lastBuildDate")
+    if build_date is None:
+        build_date = ET.SubElement(channel, "lastBuildDate")
+    build_date.text = items[0].findtext("pubDate")
+    channel.extend(items)
+    return ET.tostring(root, encoding="unicode", xml_declaration=True) + "\n"
+
+
+def page_shell(record, footer, consent, header, has_monthly_reports=False):
     path = record["path"]
     title = record["title"]
     desc = record["description"]
@@ -138,6 +169,24 @@ def page_shell(record, footer, consent, header):
         crumbs += '<span aria-hidden="true">/</span>' + html_link(hub, label)
     nav_path = "/zwolnienia/" if path.startswith("/zwolnienia/") else hub
     nav = header.replace(f'<a href="{nav_path}">', f'<a href="{nav_path}" aria-current="page">', 1)
+    article_metadata = ""
+    og_type = "website"
+    if "published" in record:
+        og_type = "article"
+        article_url = ORIGIN + path
+        metadata = {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": title,
+            "description": desc,
+            "datePublished": record["published"],
+            "dateModified": record["lastmod"],
+            "mainEntityOfPage": article_url,
+            "url": article_url,
+            "author": {"@type": "Organization", "name": "Etatograf", "url": ORIGIN + "/"},
+        }
+        structured = json.dumps(metadata, ensure_ascii=False).replace("<", "\\u003c")
+        article_metadata = f'<script type="application/ld+json">{structured}</script>'
     sources = record.get("sources", [])
     source_html = ""
     if sources:
@@ -151,8 +200,9 @@ def page_shell(record, footer, consent, header):
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} · Etatograf</title><meta name="description" content="{escape(desc, quote=True)}">
 <link rel="canonical" href="{ORIGIN}{path}"><meta name="theme-color" content="#f8f7f0">
-<meta property="og:type" content="website"><meta property="og:title" content="{escape(title, quote=True)}"><meta property="og:description" content="{escape(desc, quote=True)}"><meta property="og:url" content="{ORIGIN}{path}">
+<meta property="og:type" content="{og_type}"><meta property="og:title" content="{escape(title, quote=True)}"><meta property="og:description" content="{escape(desc, quote=True)}"><meta property="og:url" content="{ORIGIN}{path}">
 <link rel="alternate" type="application/rss+xml" title="Etatograf – nowe zdarzenia" href="/rss.xml">
+{monthly_feed_link() if has_monthly_reports else ""}{article_metadata}
 <link rel="icon" type="image/svg+xml" href="/assets/logo.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/portal.css"></head>
 <body class="portal-page"><a class="skip" href="#content">Przejdź do treści</a>{nav}
 <main class="wrap portal-main" id="content"><nav class="portal-breadcrumb" aria-label="Ścieżka nawigacji">{crumbs}</nav>
@@ -181,6 +231,13 @@ def render(public):
     records.append(municipal_wages(wages, wage_history.panel(archive, months, "1061011", "Łódź")))
     items = events.feed_items()
     records += distribution.pages(items)
+    layoffs = monthly_layoffs.LayoffArchive(public)
+    monthly_pages = layoffs.pages()
+    teaser = layoffs.teaser()
+    if monthly_pages:
+        records += monthly_pages
+        layoffs_page = next(row for row in records if row["path"] == "/zwolnienia/")
+        layoffs_page["body"] = teaser + layoffs_page["body"]
     connect_company_pages(records)
     records += directory_pages(records)
     home = (public / "index.html").read_text()
@@ -194,17 +251,30 @@ def render(public):
         path = row["path"]
         if path == "/" or not path.endswith("/") or path in output or not row["body"].strip():
             raise ValueError(f"Page is empty, invalid or duplicated: {path}")
-        output[path] = page_shell(row, footer, consent, nav)
+        output[path] = page_shell(row, footer, consent, nav, bool(monthly_pages))
     for path, value in distribution.assets(items).items():
         if path in output or path.endswith("/"):
             raise ValueError(f"Invalid asset: {path}")
         output[path] = value
+    if monthly_pages:
+        monthly_feed = layoffs.rss(monthly_pages, ORIGIN)
+        output[monthly_layoffs.RSS] = monthly_feed
+        output["/rss.xml"] = main_feed_with_latest_report(output["/rss.xml"], monthly_feed)
+    updated_home = replace_home_fragment(home, "monthly-reports", teaser)
+    updated_home = replace_home_fragment(updated_home, "monthly-feed", monthly_feed_link() if monthly_pages else "")
+    if updated_home != home:
+        output["/index.html"] = updated_home
     atlas_links = {str(item["atlas_id"]): item["path"] for item in items if item.get("atlas_id")}
     output["/atlas-links.js"] = "window.ETATOGRAF_LINKS=" + json.dumps(atlas_links, ensure_ascii=True).replace("<", "\\u003c") + ";\n"
     output["/eksport/place-gminy.json"] = json.dumps(wages, ensure_ascii=False, separators=(",", ":"))
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    for path in ["/"] + sorted(r["path"] for r in records):
-        ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = ORIGIN + path
+    by_path = {row["path"]: row for row in records}
+    for path in ["/"] + sorted(by_path):
+        entry = ET.SubElement(sitemap, "url")
+        ET.SubElement(entry, "loc").text = ORIGIN + path
+        lastmod = by_path.get(path, {}).get("lastmod")
+        if lastmod:
+            ET.SubElement(entry, "lastmod").text = lastmod
     output["/sitemap.xml"] = ET.tostring(sitemap, encoding="unicode", xml_declaration=True)
     return {str(safe_file(path)): data for path, data in output.items()}
 
@@ -223,12 +293,12 @@ def build(public, manifest):
             dest = public / path
             dest.parent.mkdir(parents=True, exist_ok=True)
             os.replace(staging / path, dest)
-        for path in old - files.keys():
+        for path in old - files.keys() - {"index.html"}:
             target = (public / path).resolve()
             if target.is_relative_to(public.resolve()) and target.is_file():
                 target.unlink()
     manifest.parent.mkdir(parents=True, exist_ok=True)
-    manifest.write_text(json.dumps(sorted(files), ensure_ascii=False, indent=2) + "\n")
+    manifest.write_text(json.dumps(sorted(files.keys() - {"index.html"}), ensure_ascii=False, indent=2) + "\n")
     return files
 
 

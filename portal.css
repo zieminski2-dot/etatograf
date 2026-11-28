@@ -77,3 +77,26 @@
   .portal-body th, .portal-body td { padding: 8px; }
   .foot .brand { flex-basis: 100%; }
 }
+
+.monthly-teaser { margin: 20px 0; padding: 16px 20px; border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 7px; background: var(--card); }
+.monthly-teaser h2, .portal-body .monthly-teaser h2 { margin: 0 0 7px; font-size: clamp(20px, 2.4vw, 30px); letter-spacing: -.04em; }
+.monthly-teaser p, .portal-body .monthly-teaser p { margin: 6px 0; }
+.monthly-teaser a { color: #26573f; }
+.monthly-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px; margin: 0 0 15px; }
+.monthly-controls label { display: grid; gap: 4px; min-width: 0; }
+.monthly-controls select { width: 100%; }
+.monthly-chart { max-width: 720px; background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 8px; }
+.monthly-chart svg { width: 100%; display: block; }
+.monthly-chart text { fill: var(--muted); font: 12px system-ui, sans-serif; }
+.monthly-chart figcaption { color: var(--muted); font-size: 13px; padding: 4px 8px; }
+.monthly-grid { stroke: var(--line); }
+.monthly-break { stroke: var(--muted); stroke-dasharray: 3 3; }
+.monthly-line { fill: none; stroke: #26573f; stroke-width: 2.75px; }
+.monthly-dot { fill: #26573f; }
+.monthly-values summary { cursor: pointer; font-weight: 650; }
+.monthly-values .table-scroll:focus-visible, .monthly-data:focus-visible { outline: 2px solid #26573f; outline-offset: 2px; }
+.portal-body .monthly-data td { font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) {
+    .monthly-controls label { flex-basis: 100%; }
+    .monthly-teaser { padding: 12px 15px; }
+}

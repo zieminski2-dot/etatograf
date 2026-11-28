@@ -15,8 +15,10 @@ jobs:
           path: /tmp/spr1
           key: ministry-spr1-backfill-202611-v1
           fail-on-cache-miss: true
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
       - run: pip install pdfplumber
-      - run: python _portal/etatograf/history/form_scan.py
+      - run: |
+          python _portal/etatograf/history/form_scan.py 2> /tmp/layout-log || python -c 'import json,pathlib; pathlib.Path("_portal/etatograf/history/archive-schema-audit.json").write_text(json.dumps({"error":pathlib.Path("/tmp/layout-log").read_text()[-3000:]}))' 
       - run: |
           git config user.name 'Etatograf'
           git config user.email 'github-actions[bot]@users.noreply.github.com'

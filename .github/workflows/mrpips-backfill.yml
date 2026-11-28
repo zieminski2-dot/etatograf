@@ -1,0 +1,43 @@
+name: Prepare historical SPR1 data
+on:
+  push:
+    branches: ['data/mrpips-publication']
+    paths:
+      - '.github/workflows/mrpips-backfill.yml'
+      - '_portal/etatograf/history/import_layoffs.py'
+      - '_portal/etatograf/history/spr1_*.py'
+permissions:
+  contents: write
+concurrency:
+  group: stage-history-backfill
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: data/mrpips-publication
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/spr1
+          key: ministry-spr1-backfill-202611-v1
+          fail-on-cache-miss: true
+      - run: python3 -m pip install -q xlrd==2.0.2 pdfplumber==0.11.7
+      - name: Reconstruct complete county series
+        run: |
+          set -o pipefail
+          python3 -u _portal/etatograf/history/import_layoffs.py --offline --sources _portal/etatograf/history/layoff-sources.json --cache /tmp/spr1 --output eksport/zwolnienia-mrpips 2>&1 | tee _portal/etatograf/history/backfill-results.txt
+      - name: Save the validated archive and diagnostics
+        if: always()
+        run: |
+          git config user.name 'Etatograf'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Extract sourced historical county series'
+          git pull --rebase origin data/mrpips-publication
+          git push origin HEAD:data/mrpips-publication

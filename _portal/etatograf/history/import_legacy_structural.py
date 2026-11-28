@@ -5,16 +5,48 @@ import csv
 from io import StringIO
 import json
 from pathlib import Path
+import os
+from tempfile import NamedTemporaryFile
+import unicodedata
+from urllib.request import Request, urlopen
 import re
 import sys
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 import xlrd
 
-if __package__:
-    from .import_layoffs import atomic_write, fetch_archive, normalize
-else:
-    from import_layoffs import atomic_write, fetch_archive, normalize
+def normalize(value):
+    if value is None:
+        return ""
+    normalized = unicodedata.normalize("NFKD", str(value).casefold().replace("ł", "l"))
+    return normalized.encode("ascii", "ignore").decode()
+
+
+def atomic_write(path, data):
+    with NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
+        staged = Path(temporary.name)
+        try:
+            temporary.write(data)
+            temporary.close()
+            staged.chmod(0o644)
+            os.replace(staged, path)
+        finally:
+            staged.unlink(missing_ok=True)
+
+
+def fetch_archive(period, url, cache):
+    request = Request(url, headers={"User-Agent": "Etatograf historical statistics"})
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=25) as response:
+                data = response.read()
+            break
+        except OSError:
+            if attempt == 2:
+                raise
+    path = cache / f"{period}.zip"
+    atomic_write(path, data)
+    return path
 
 
 HERE = Path(__file__).resolve().parent
@@ -100,7 +132,7 @@ def parse_table(rows):
 def load_period(period, url, cache):
     path = cache / f"{period}.zip"
     if not path.exists():
-        path = fetch_archive(period, url, cache, False)
+        path = fetch_archive(period, url, cache)
     tables = list(find_tables(path))
     valid = []
     reasons = []
@@ -131,7 +163,7 @@ def main():
     def attempt(period):
         try:
             return load_period(period, sources[period], args.cache_dir)
-        except (OSError, ValueError, KeyError, xlrd.XLRDError) as error:
+        except (OSError, ValueError, KeyError, BadZipFile, xlrd.XLRDError) as error:
             return error
 
     covered = []

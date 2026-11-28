@@ -1,0 +1,14 @@
+Generated 449 pages and assets.
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.539s
+
+OK
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.084s
+
+OK
+Verified series: 2009-01 2026-10 months: 214 rows: 84910 areas in latest month: 397 legacy months: 96
+Poland 2026-10: {'planned_firms': 51, 'planned_people': 5278, 'actual_firms': 66, 'actual_people': 1962, 'pending_firms': 204, 'pending_people': 25639, 'unemployed': 905349, 'vacancies': 34917}
+Total sitemap URLs: 378

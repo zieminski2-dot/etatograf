@@ -41,6 +41,16 @@ def number(value):
     return "—" if value is None else f"{value:,}".replace(",", "\u00a0")
 
 
+def people_accusative(value):
+    if value == 1:
+        noun = "osobę"
+    elif value % 10 in (2, 3, 4) and value % 100 not in (12, 13, 14):
+        noun = "osoby"
+    else:
+        noun = "osób"
+    return f"{number(value)} {noun}"
+
+
 def percentage(value):
     return f"{value:.1f}".replace(".", ",") + "%"
 
@@ -141,11 +151,11 @@ class LayoffArchive:
         label = month_label(period).capitalize()
         if current.get("actual_people") is None or current.get("planned_people") is None:
             return f"{label}. {topic(period)} według danych urzędów pracy."
-        actual = number(current["actual_people"])
-        planned = number(current["planned_people"])
+        actual = people_accusative(current["actual_people"])
+        planned = people_accusative(current["planned_people"])
         detail = " z przyczyn dotyczących zakładu pracy" if period < DEFINITION_BREAK else ""
-        return (f"{label}. Urzędy pracy odnotowały {actual} zwolnionych osób{detail}. "
-                f"Zgłoszenia zamiaru zwolnień objęły {planned} osób.")
+        return (f"{label}. Zgłoszenia zamiaru zwolnień objęły {planned}. "
+                f"Według urzędów pracy w tym miesiącu zwolniono {actual}{detail}.")
 
     def teaser(self):
         if not self.periods:
